@@ -2,12 +2,14 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include "Config.h"
+#include "Ina3221Sensor.h"
 
 class BatterySlot {
 private:
   uint8_t _id;          //[cite: 16]
   uint8_t _relayPin;    //[cite: 16]
-  uint8_t _inaAddr;     //[cite: 16]
+  Ina3221Sensor& _ina;
+  uint8_t _inaChannel;     //[cite: 16]
 
   float _voltage;       //[cite: 16]
   float _current;       //[cite: 16]
@@ -24,14 +26,13 @@ private:
   unsigned long _fullTimer;       //[cite: 16]
   unsigned long _standbyTimer;
   unsigned long _relayStartTime;  //[cite: 16]
-  unsigned long _lastWakeTime;
   uint8_t _overVoltCount;         //[cite: 16]
   uint8_t _overTempCount;         //[cite: 16]
   uint8_t _safeRecoverCount;      //[cite: 16]
   uint8_t _noLoadCount;           //[cite: 16]
 
 public:
-  BatterySlot(uint8_t id, uint8_t relayPin, uint8_t inaAddr); //[cite: 16]
+  BatterySlot(uint8_t id, uint8_t relayPin, Ina3221Sensor& ina, uint8_t inaChannel); //[cite: 16]
 
   void begin();                                     //[cite: 16]
   bool readPower();                                 //[cite: 16]

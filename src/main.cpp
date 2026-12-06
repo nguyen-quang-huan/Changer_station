@@ -4,16 +4,24 @@
 #include <DallasTemperature.h>
 
 #include "Config.h"
+#include "Ina3221Sensor.h"
 #include "BatterySlot.h"
 #include "OledDisplay.h"
+#include "SolarMonitor.h"
+#include "WebDashboard.h"
 
-// Khởi tạo 2 khay sạc tương ứng U2 (0x40) và U4 (0x41)
+// Khởi tạo 1 module INA3221 dùng chung cho cả 3 kênh
+Ina3221Sensor ina3221(Wire, INA3221_ADDR);
+
 BatterySlot slots[NUM_SLOTS] = {
-  BatterySlot(1, PIN_RELAY_SLOT1, INA226_ADDR_SLOT1),
-  BatterySlot(2, PIN_RELAY_SLOT2, INA226_ADDR_SLOT2)
+  BatterySlot(1, PIN_RELAY_SLOT1, ina3221, INA3221_CH_SLOT1),
+  BatterySlot(2, PIN_RELAY_SLOT2, ina3221, INA3221_CH_SLOT2)
 };
 
 OledDisplay displays;
+SolarMonitor solar(ina3221, INA3221_CH_SOLAR);
+WebDashboard webDashboard(slots, solar);
+
 OneWire oneWire(PIN_ONEWIRE);
 DallasTemperature tempSensors(&oneWire);
 
@@ -28,26 +36,26 @@ void setup() {
   Serial.begin(115200);
   delay(500);
   LOG_PRINTLN("\n========================================================");
-  LOG_PRINTLN("   TRAM SAC PIN 18650 2 KENH - ESP32 STANDALONE         ");
+  LOG_PRINTLN("   TRAM SAC PIN 18650 2 KENH (INA3221) + NLMT + WEB     ");
   LOG_PRINTLN("========================================================");
 
-  // 1. Khởi tạo Bus I2C chung (G21 = SDA, G22 = SCL)
+  // 1. Khởi tạo Bus I2C (G33 = SDA, G32 = SCL)[cite: 14]
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   Wire.setClock(100000);
   Wire.setTimeOut(30);
 
+  // 2. Khởi tạo module INA3221 3 kênh (0x40)
+  ina3221.begin();
+
   for (int i = 0; i < NUM_SLOTS; i++) {
     slots[i].begin();
-    LOG_PRINTF(">> Slot %d INA226: %s | Relay Pin: G%d\n",
-               i + 1,
-               slots[i].isOnline() ? "ONLINE" : "CHUA KET NOI",
-               (i == 0 ? PIN_RELAY_SLOT1 : PIN_RELAY_SLOT2));
   }
+  solar.begin();
 
-  // 2. Khởi tạo 2 màn hình OLED O1 (0x3C) & O2 (0x3D)
+  // 3. Khởi tạo 2 màn hình OLED O1 (0x3C) & O2 (0x3D)
   displays.begin();
 
-  // 3. Quét cảm biến nhiệt độ DS18B20 trên chân G4
+  // 4. Quét cảm biến nhiệt độ DS18B20 trên chân G25[cite: 14]
   tempSensors.begin();
   tempSensors.setWaitForConversion(false);
   ds18b20Count = tempSensors.getDeviceCount();
@@ -64,23 +72,27 @@ void setup() {
     }
   }
 
-  LOG_PRINTLN(">> He thong san sang! Lap pin vao khay de tu dong sac.");
-  LOG_PRINTLN(">> (Nhan '1' hoac '2' tren Serial de tam dung/tiep tuc thu cong)\n");
+  // 5. Khởi động Wi-Fi & Web Server
+  webDashboard.begin();
 }
 
 void loop() {
   unsigned long now = millis();
 
-  // Task 1: Đọc nguồn INA226 & cập nhật trạng thái tự động (Mỗi 200ms)
+  // Xử lý yêu cầu từ trình duyệt Web
+  webDashboard.handleClient();
+
+  // Task 1: Đọc cả 3 kênh từ INA3221 & cập nhật trạng thái (Mỗi 200ms)[cite: 8]
   if (now - lastInaTime >= 200) {
     lastInaTime = now;
     for (int i = 0; i < NUM_SLOTS; i++) {
       slots[i].readPower();
       slots[i].updateStateMachine();
     }
+    solar.read();
   }
 
-  // Task 2: Đọc nhiệt độ DS18B20 bất đồng bộ (Mỗi 1000ms)
+  // Task 2: Đọc nhiệt độ DS18B20 bất đồng bộ (Mỗi 1000ms)[cite: 8]
   if (!isWaitingTemp && (now - lastTempReqTime >= 1000)) {
     tempSensors.requestTemperatures();
     lastTempReqTime = now;
@@ -89,7 +101,6 @@ void loop() {
 
   if (isWaitingTemp && (now - lastTempReqTime >= 200)) {
     ds18b20Count = tempSensors.getDeviceCount();
-
     if (ds18b20Count == 1) {
       float t = tempSensors.getTempCByIndex(0);
       if (t > -10.0f && t < 85.0f) {
@@ -99,42 +110,34 @@ void loop() {
       for (int i = 0; i < NUM_SLOTS; i++) {
         if (i < ds18b20Count) {
           float t = tempSensors.getTempCByIndex(i);
-          if (t > -10.0f && t < 85.0f) {
-            slots[i].setTemperature(t);
-          }
+          if (t > -10.0f && t < 85.0f) slots[i].setTemperature(t);
         }
       }
     }
     isWaitingTemp = false;
   }
 
-  // Task 3: Điều khiển bật/tắt thủ công qua Serial Monitor ('1' hoặc '2')
-  int key = -1;
-  if (Serial.available()) key = Serial.read();
-  if (key >= '1' && key <= '2') {
-    int idx = key - '1';
-    bool targetState = !slots[idx].isRelayActive();
-    bool ok = slots[idx].setRelay(targetState, true);
-    if (targetState && !ok) {
-      LOG_PRINTF("\n>>> [THU CONG] TU CHOI BAT Slot %d: Khong co pin hoac dang loi (V=%.3fV)! <<<\n",
-                 idx + 1, slots[idx].getVoltage());
-    } else {
-      LOG_PRINTF("\n>>> [THU CONG] Da chuyen Relay Slot %d -> %s (V=%.3fV) <<<\n",
-                 idx + 1, slots[idx].isRelayActive() ? "BAT" : "TAM DUNG", slots[idx].getVoltage());
+  // Task 3: Điều khiển bật/tắt thủ công qua Serial Monitor ('1' hoặc '2')[cite: 8]
+  if (Serial.available()) {
+    int key = Serial.read();
+    if (key >= '1' && key <= '2') {
+      int idx = key - '1';
+      slots[idx].setRelay(!slots[idx].isRelayActive(), true);
     }
   }
 
-  // Task 4: Cập nhật hiển thị lên 2 màn hình OLED (Mỗi 500ms)
+  // Task 4: Cập nhật 2 màn hình OLED (Chỉ hiển thị Khay 1 & Khay 2)
   if (now - lastOledTime >= 500) {
     lastOledTime = now;
     displays.update(slots);
   }
 
-  // Task 5: In thông số giám sát lên Serial Monitor (Mỗi 1.5 giây)
-  if (now - lastLogTime >= 1500) {
+  // Task 5: In thông số giám sát lên Serial Monitor (Mỗi 2 giây)
+  if (now - lastLogTime >= 2000) {
     lastLogTime = now;
-    LOG_PRINTF("[DATA] S1: %5.3fV | %5.3fA | %4.1f°C (%s) || S2: %5.3fV | %5.3fA | %4.1f°C (%s)\n",
-               slots[0].getVoltage(), slots[0].getCurrent(), slots[0].getTemperature(), slots[0].getStatusText(),
-               slots[1].getVoltage(), slots[1].getCurrent(), slots[1].getTemperature(), slots[1].getStatusText());
+    LOG_PRINTF("[DATA] S1: %.2fV/%.3fA (%s) | S2: %.2fV/%.3fA (%s) || SOLAR: %.2fV | %.3fA | %.2fW\n",
+               slots[0].getVoltage(), slots[0].getCurrent(), slots[0].getStatusText(),
+               slots[1].getVoltage(), slots[1].getCurrent(), slots[1].getStatusText(),
+               solar.getVoltage(), solar.getCurrent(), solar.getPower());
   }
 }

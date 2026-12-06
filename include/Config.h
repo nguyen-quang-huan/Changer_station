@@ -6,17 +6,19 @@
 // ============================================================================
 #define PIN_I2C_SDA         21  // G21 -> SDA (O1, O2, U5, U8)
 #define PIN_I2C_SCL         22  // G22 -> SCL (O1, O2, U5, U8)[cite: 19]
-#define PIN_ONEWIRE         4   // G4  -> TEMP (I1, I2 DS18B20)[cite: 19]
+#define PIN_ONEWIRE         17   // G17 -> TEMP (I1, I2 DS18B20)[cite: 19]
 
-#define PIN_RELAY_1         18  // G18 -> R1 (Relay kênh 1)[cite: 19]
-#define PIN_RELAY_2         5   // G5 -> R2 (Relay kênh 2)[cite: 19]
+#define PIN_RELAY_1         25  // G25 -> R1 (Relay kênh 1)[cite: 19]
+#define PIN_RELAY_2         26   // G26 -> R2 (Relay kênh 2)[cite: 19]
 
 #define PIN_RELAY_SLOT1     PIN_RELAY_1
 #define PIN_RELAY_SLOT2     PIN_RELAY_2
 
-// Địa chỉ I2C trên bus dùng chung (G21, G22)[cite: 19]
-#define INA226_ADDR_SLOT1   0x40  // U5 (Mặc định)[cite: 18, 19]
-#define INA226_ADDR_SLOT2   0x41  // U8 (Hàn chập pad A0 trên module)[cite: 18, 19]
+// Địa chỉ I2C trên bus dùng chung (G33, G32)
+#define INA3221_ADDR        0x40  // Địa chỉ mặc định của INA3221 (A0 nối GND)
+#define INA3221_CH_SLOT1    2     // Kênh 1 đo Khay pin 1
+#define INA3221_CH_SLOT2    3     // Kênh 2 đo Khay pin 2
+#define INA3221_CH_SOLAR    1     // Kênh 3 đo Tấm pin năng lượng mặt trời
 
 #define OLED_ADDR_SLOT1     0x3C  // O1 (Mặc định)[cite: 19]
 #define OLED_ADDR_SLOT2     0x3D  // O2 (Chuyển điện trở địa chỉ sang 0x7A/0x3D)[cite: 19]
@@ -35,10 +37,16 @@
 #endif
 
 // ============================================================================
+// 2. CẤU HÌNH WI-FI (SỬA TÊN VÀ MẬT KHẨU WI-FI CỦA BẠN)
+// ============================================================================
+#define WIFI_SSID           "Phu103"
+#define WIFI_PASSWORD       "14159265"
+
+// ============================================================================
 // 2. THAM SỐ NGƯỠNG AN TOÀN & TỰ ĐỘNG NHẬN DIỆN PIN
 // ============================================================================
-const float HARD_MAX_VOLTAGE          = 4.32f;    // Ngắt khẩn cấp nếu quá áp[cite: 18]
-const float SAFE_RECOVER_V            = 4.22f;    // Mức áp an toàn để xóa lỗi[cite: 18]
+const float HARD_MAX_VOLTAGE          = 4.25f;    // Ngắt khẩn cấp nếu quá áp[cite: 18]
+const float SAFE_RECOVER_V            = 4.10f;    // Mức áp an toàn để xóa lỗi[cite: 18]
 const float HARD_MAX_TEMP             = 50.0f;    // Ngắt khẩn cấp nếu quá nhiệt[cite: 18]
 const float SAFE_RECOVER_TEMP         = 46.0f;    // Mức nhiệt an toàn để sạc lại[cite: 18]
 const float BATTERY_PRESENT_V         = 1.50f;    // Ngưỡng nhận diện có pin trong khay[cite: 18]
