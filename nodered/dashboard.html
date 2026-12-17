@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạm Sạc Pin 18650 Hybrid NLMT + Điện Lưới 5V</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --bg-surface: #1b2336;
+      --bg-glass: rgba(27, 35, 54, 0.78);
+      --bg-tile: rgba(15, 23, 42, 0.68);
+      --bg-muted: #272f42;
+      --border: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(148, 163, 184, 0.38);
+      --fg: #f8fafc;
+      --fg-muted: #94a3b8;
+      --fg-soft: #cbd5e1;
+      --solar: #f59e0b;
+      --solar-soft: rgba(245, 158, 11, 0.16);
+      --grid: #38bdf8;
+      --grid-soft: rgba(56, 189, 248, 0.16);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --full: #10b981;
+      --warn: #fb923c;
+      --warn-soft: rgba(251, 146, 60, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --slot2: #a855f7;
+      --ring: #38bdf8;
+      --font-sans: "Fira Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 30px -10px rgba(2, 6, 23, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(900px 460px at 12% -6%, rgba(245, 158, 11, 0.12), transparent 60%),
+        radial-gradient(840px 460px at 90% -4%, rgba(56, 189, 248, 0.13), transparent 60%),
+        radial-gradient(700px 500px at 50% 108%, rgba(34, 197, 94, 0.08), transparent 65%);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    button, a.btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease, opacity 160ms ease;
+    }
+
+    button:active, a.btn:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* TOP COMMAND BAR */
+    .topbar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(56, 189, 248, 0.22));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--solar);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--fg-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--fg-soft);
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+      flex-shrink: 0;
+    }
+
+    .live-pill[data-state="demo"] .live-dot {
+      background: var(--solar);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+    }
+
+    .live-pill[data-state="stale"] .live-dot {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    }
+
+    .live-pill[data-state="paused"] .live-dot {
+      background: var(--fg-muted);
+      box-shadow: none;
+    }
+
+    .btn-control {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--bg-muted);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-control:hover {
+      background: #334155;
+      border-color: var(--border-strong);
+    }
+
+    .btn-control.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    .btn-estop {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+    }
+
+    .btn-estop:hover {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    /* KPI STRIP */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--kpi-color, var(--grid));
+      opacity: 0.85;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--fg-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      color: var(--kpi-color, var(--grid));
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      line-height: 1.2;
+    }
+
+    .kpi-meta {
+      font-size: 0.82rem;
+      color: var(--fg-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mix-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--grid-soft);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      margin-top: 2px;
+    }
+
+    .mix-solar {
+      height: 100%;
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      transition: width 280ms ease;
+    }
+
+    .mix-grid {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 280ms ease;
+    }
+
+    /* POWER FLOW SCHEMATIC */
+    .flow-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      color: var(--fg-muted);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-tile);
+    }
+
+    .mode-badge[data-mode="SOLAR"],
+    .mode-badge[data-mode="SOLAR_IDLE"] {
+      background: var(--solar-soft);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .mode-badge[data-mode="HYBRID"] {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(56, 189, 248, 0.2));
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    .mode-badge[data-mode="GRID"] {
+      background: var(--grid-soft);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    .schematic-wrap {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+
+    .schematic-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .wire-bg {
+      fill: none;
+      stroke: #334155;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .wire-flow {
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 10 10;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .wire-flow.active {
+      opacity: 1;
+      animation: flowDash 1.1s linear infinite;
+    }
+
+    .wire-flow.slow {
+      animation-duration: 1.8s;
+    }
+
+    .wire-flow.fast {
+      animation-duration: 0.7s;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -20; }
+    }
+
+    .paused .wire-flow.active {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wire-flow.active {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .flow-explain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      font-size: 0.87rem;
+      color: var(--fg-soft);
+    }
+
+    .demo-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .demo-bar.visible {
+      display: flex;
+    }
+
+    .demo-chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-tile);
+      color: var(--fg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .demo-chip:hover {
+      border-color: var(--solar);
+      color: #fde68a;
+    }
+
+    .demo-chip.active {
+      background: var(--solar-soft);
+      border-color: var(--solar);
+      color: #fde68a;
+    }
+
+    /* SLOTS GRID */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .slot-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slot-card.is-charging {
+      border-color: rgba(34, 197, 94, 0.48);
+    }
+
+    .slot-card.is-fault {
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    .slot-card.is-full {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .slot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slot-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slot-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--fg-soft);
+      white-space: nowrap;
+    }
+
+    .status-badge.charging {
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .status-badge.full {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .status-badge.standby {
+      background: var(--grid-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .status-badge.paused {
+      background: var(--warn-soft);
+      border-color: rgba(251, 146, 60, 0.5);
+      color: #fed7aa;
+    }
+
+    .status-badge.fault {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fecaca;
+    }
+
+    /* BATTERY VISUAL + SOC */
+    .battery-visual {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+    }
+
+    .cell-shell {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .cell-body {
+      width: 92px;
+      height: 34px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: #0b1222;
+      padding: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cell-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      transition: width 300ms ease, background 300ms ease;
+    }
+
+    .cell-tip {
+      width: 5px;
+      height: 14px;
+      border-radius: 0 3px 3px 0;
+      background: var(--border-strong);
+    }
+
+    .soc-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .soc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .soc-pct {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .soc-note {
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-tile {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .metric-val {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .metric-sub {
+      font-size: 0.76rem;
+      color: var(--fg-muted);
+    }
+
+    .mini-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .mini-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+
+    .slot-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .relay-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--fg-soft);
+    }
+
+    .relay-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .relay-dot.on {
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .slot-actions {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 220px;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: #0284c7;
+      color: #ffffff;
+      border-color: rgba(56, 189, 248, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-primary.is-on {
+      background: rgba(251, 146, 60, 0.18);
+      border-color: rgba(251, 146, 60, 0.55);
+      color: #fed7aa;
+    }
+
+    .btn-primary.is-on:hover {
+      background: rgba(251, 146, 60, 0.3);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      background: var(--bg-muted);
+      color: var(--fg-soft);
+      border-color: var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+      color: var(--fg);
+    }
+
+    /* CHARTS SECTION */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: 4px 11px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-muted);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      color: var(--fg-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .legend-chip[aria-pressed="false"] {
+      opacity: 0.45;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 0;
+      border-top: 3px solid currentColor;
+      display: inline-block;
+    }
+
+    .swatch-line.dashed {
+      border-top-style: dashed;
+    }
+
+    .swatch-line.dotted {
+      border-top-style: dotted;
+    }
+
+    .canvas-box {
+      position: relative;
+      height: 250px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .canvas-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--fg);
+      display: none;
+      min-width: 150px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .chart-tooltip.visible {
+      display: block;
+    }
+
+    .a11y-table-wrap {
+      display: none;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-tile);
+    }
+
+    .a11y-table-wrap.visible {
+      display: block;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.data-table th {
+      color: var(--fg-muted);
+      font-weight: 600;
+    }
+
+    /* BOTTOM ROW */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+    }
+
+    .panel-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .event-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+
+    .event-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .event-item[data-level="danger"] {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .event-item[data-level="warn"] {
+      border-color: rgba(251, 146, 60, 0.4);
+      background: rgba(251, 146, 60, 0.08);
+    }
+
+    .event-item[data-level="success"] {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .event-time {
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    .limits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .limit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tile);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .limit-name {
+      color: var(--fg-soft);
+    }
+
+    .limit-val {
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      background: #162033;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--fg-soft);
+    }
+
+    .form-input, .form-select {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      margin: 0;
+    }
+
+    .topic-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--fg-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: var(--fg);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .charts-grid, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        padding: 12px;
+      }
+      .slots-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .slot-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .slot-actions button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- TOP COMMAND BAR -->
+    <header class="glass-card topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Trạm Sạc Pin 18650 Hybrid NLMT</h1>
+          <p class="brand-sub">ESP32 &bull; INA3221 (3 kênh) &bull; DS18B20 &bull; Ghép nguồn Diode D1 + D2 (5V)</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span id="liveStatusPill" class="live-pill" role="status" aria-atomic="true" data-state="demo">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveStatusText">Đang khởi tạo...</span>
+        </span>
+
+        <button type="button" id="btnSettings" class="btn-control">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Kết nối</span>
+        </button>
+
+        <button type="button" id="btnPause" class="btn-control" aria-pressed="false">
+          <svg id="iconPause" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <span id="btnPauseLabel">Tạm dừng</span>
+        </button>
+
+        <a id="btnExport" class="btn btn-control" href="/charger/api/export.csv" download="tram-sac-nlmt-history.csv">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Xuất CSV</span>
+        </a>
+
+        <button type="button" id="btnEstop" class="btn-control btn-estop">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>NGẮT KHẨN CẤP</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI STRIP -->
+    <section class="kpi-grid" aria-label="Tổng quan năng lượng">
+      <article class="glass-card kpi-card" style="--kpi-color: var(--solar);">
+        <div class="kpi-head">
+          <span>Công suất NLMT (CH1)</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+        </div>
+        <div id="kpiSolarW" class="kpi-value mono">0.00 W</div>
+        <div class="kpi-meta mono">
+          <span id="kpiSolarV">0.000 V</span>
+          <span>&bull;</span>
+          <span id="kpiSolarI">0 mA</span>
+        </div>
+      </article>
+
+      <article class="glass-card kpi-card" style="--kpi-color: var(--grid);">
+        <div class="kpi-head">
+          <span>Điện lưới 5V (Ước tính D2)</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v6M8 6v2M16 6v2M7 10h10v3a5 5 0 0 1-10 0v-3Z"></path>
+              <path d="M12 18v4"></path>
+            </svg>
+          </span>
+        </div>
+        <div id="kpiGridW" class="kpi-value mono">0.00 W</div>
+        <div class="kpi-meta mono">
+          <span id="kpiGridV">5.00 V danh định</span>
+          <span>&bull;</span>
+          <span id="kpiGridI">~0 mA</span>
+        </div>
+      </article>
+
+      <article class="glass-card kpi-card" style="--kpi-color: var(--accent);">
+        <div class="kpi-head">
+          <span>Tổng công suất nạp (2 khay)</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+        </div>
+        <div id="kpiLoadW" class="kpi-value mono">0.00 W</div>
+        <div class="kpi-meta mono">
+          <span id="kpiActiveSlots">0/2 khay đang sạc</span>
+          <span>&bull;</span>
+          <span id="kpiTotalWh">0.000 Wh</span>
+        </div>
+      </article>
+
+      <article class="glass-card kpi-card" style="--kpi-color: var(--full);">
+        <div class="kpi-head">
+          <span>Tỷ lệ Năng lượng Xanh</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+          </span>
+        </div>
+        <div id="kpiSolarPct" class="kpi-value mono">0%</div>
+        <div class="mix-bar" role="img" aria-label="Tỷ lệ đóng góp NLMT và Điện lưới 5V">
+          <div id="mixSolarBar" class="mix-solar" style="width: 0%;"></div>
+          <div id="mixGridBar" class="mix-grid" style="width: 0%;"></div>
+        </div>
+        <div id="kpiModeNote" class="kpi-meta">Đang chờ tải</div>
+      </article>
+    </section>
+
+    <!-- INTERACTIVE OR-ING DIODE POWER FLOW SCHEMATIC -->
+    <section class="glass-card flow-card" aria-label="Sơ đồ luồng năng lượng ghép Diode">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--solar)" stroke-width="2" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Sơ đồ luồng năng lượng ghép Diode (OR-ing Diode 5V)
+          </h2>
+          <p class="section-sub">Cộng nguồn tự động bằng cặp Diode D1 (NLMT) &amp; D2 (Adapter 5V) cấp cho Bus sạc chung</p>
+        </div>
+        <span id="powerModeBadge" class="mode-badge" data-mode="STANDBY">CHỜ TẢI</span>
+      </div>
+
+      <div class="schematic-wrap">
+        <svg class="schematic-svg" viewBox="0 0 920 248" role="img" aria-label="Sơ đồ khối NLMT qua Diode D1 và Adapter 5V qua Diode D2 nối vào Bus chung tới Khay sạc 1 và 2">
+          <!-- Background Wires -->
+          <path class="wire-bg" d="M 218 58 L 315 58 L 415 58 L 455 124" />
+          <path class="wire-bg" d="M 218 190 L 315 190 L 415 190 L 455 124" />
+          <path class="wire-bg" d="M 455 124 L 590 124" />
+          <path class="wire-bg" d="M 590 124 L 635 58 L 700 58" />
+          <path class="wire-bg" d="M 590 124 L 635 190 L 700 190" />
+
+          <!-- Animated Flow Wires -->
+          <path id="flowSolar" class="wire-flow" stroke="#f59e0b" d="M 218 58 L 415 58 L 455 124" />
+          <path id="flowGrid" class="wire-flow" stroke="#38bdf8" d="M 218 190 L 415 190 L 455 124" />
+          <path id="flowBus" class="wire-flow" stroke="#22c55e" d="M 455 124 L 590 124" />
+          <path id="flowSlot1" class="wire-flow" stroke="#22c55e" d="M 590 124 L 635 58 L 700 58" />
+          <path id="flowSlot2" class="wire-flow" stroke="#a855f7" d="M 590 124 L 635 190 L 700 190" />
+
+          <!-- Source 1: Solar Panel -->
+          <rect x="14" y="16" width="204" height="84" rx="12" fill="#1b2336" stroke="#f59e0b" stroke-opacity="0.7" stroke-width="1.5" />
+          <text x="30" y="40" fill="#fbbf24" font-size="13" font-weight="700" font-family="Fira Sans, sans-serif">TẤM PIN NLMT (CH1)</text>
+          <text id="svgSolarVal" x="30" y="64" fill="#f8fafc" font-size="15" font-weight="700" font-family="Fira Code, monospace">0.00 W</text>
+          <text id="svgSolarSub" x="30" y="84" fill="#94a3b8" font-size="12" font-family="Fira Code, monospace">0.00V | 0 mA</text>
+
+          <!-- Diode D1 Symbol -->
+          <rect x="285" y="34" width="110" height="48" rx="10" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+          <polygon points="304,47 304,69 322,58" fill="#f59e0b" id="svgD1Tri" />
+          <line x1="323" y1="47" x2="323" y2="69" stroke="#f59e0b" stroke-width="2.5" id="svgD1Bar" />
+          <text x="334" y="55" fill="#f8fafc" font-size="12" font-weight="700" font-family="Fira Sans, sans-serif">D1</text>
+          <text id="svgD1State" x="334" y="72" fill="#94a3b8" font-size="11" font-weight="700" font-family="Fira Code, monospace">KHÓA</text>
+
+          <!-- Source 2: 5V Adapter -->
+          <rect x="14" y="148" width="204" height="84" rx="12" fill="#1b2336" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.5" />
+          <text x="30" y="172" fill="#38bdf8" font-size="13" font-weight="700" font-family="Fira Sans, sans-serif">ADAPTER LƯỚI 5V</text>
+          <text id="svgGridVal" x="30" y="196" fill="#f8fafc" font-size="15" font-weight="700" font-family="Fira Code, monospace">0.00 W</text>
+          <text id="svgGridSub" x="30" y="216" fill="#94a3b8" font-size="12" font-family="Fira Code, monospace">5.00V | Ước tính</text>
+
+          <!-- Diode D2 Symbol -->
+          <rect x="285" y="166" width="110" height="48" rx="10" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+          <polygon points="304,179 304,201 322,190" fill="#38bdf8" id="svgD2Tri" />
+          <line x1="323" y1="179" x2="323" y2="201" stroke="#38bdf8" stroke-width="2.5" id="svgD2Bar" />
+          <text x="334" y="187" fill="#f8fafc" font-size="12" font-weight="700" font-family="Fira Sans, sans-serif">D2</text>
+          <text id="svgD2State" x="334" y="204" fill="#94a3b8" font-size="11" font-weight="700" font-family="Fira Code, monospace">NGHỈ</text>
+
+          <!-- Common Bus Junction -->
+          <rect x="444" y="80" width="152" height="88" rx="14" fill="#1b2336" stroke="#22c55e" stroke-opacity="0.7" stroke-width="1.5" />
+          <text x="520" y="106" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700" font-family="Fira Sans, sans-serif">BUS NGUỒN CHUNG</text>
+          <text id="svgBusVal" x="520" y="130" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="Fira Code, monospace">0.00 W</text>
+          <text id="svgBusSub" x="520" y="150" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Fira Code, monospace">Tải sạc: 0.00 W</text>
+
+          <!-- Relay Indicators -->
+          <rect x="612" y="42" width="66" height="32" rx="8" fill="#0f172a" stroke="#475569" />
+          <text id="svgR1Text" x="645" y="62" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" font-family="Fira Code, monospace">R1 OFF</text>
+
+          <rect x="612" y="174" width="66" height="32" rx="8" fill="#0f172a" stroke="#475569" />
+          <text id="svgR2Text" x="645" y="194" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" font-family="Fira Code, monospace">R2 OFF</text>
+
+          <!-- Slot 1 Load -->
+          <rect x="700" y="16" width="206" height="84" rx="12" fill="#1b2336" stroke="#22c55e" stroke-opacity="0.65" stroke-width="1.5" />
+          <text x="716" y="40" fill="#86efac" font-size="13" font-weight="700" font-family="Fira Sans, sans-serif">KHAY SẠC 1 (CH2)</text>
+          <text id="svgS1Val" x="716" y="64" fill="#f8fafc" font-size="15" font-weight="700" font-family="Fira Code, monospace">0.00V | 0 mA</text>
+          <text id="svgS1St" x="716" y="84" fill="#94a3b8" font-size="12" font-family="Fira Sans, sans-serif">TRỐNG</text>
+
+          <!-- Slot 2 Load -->
+          <rect x="700" y="148" width="206" height="84" rx="12" fill="#1b2336" stroke="#a855f7" stroke-opacity="0.65" stroke-width="1.5" />
+          <text x="716" y="172" fill="#d8b4fe" font-size="13" font-weight="700" font-family="Fira Sans, sans-serif">KHAY SẠC 2 (CH3)</text>
+          <text id="svgS2Val" x="716" y="196" fill="#f8fafc" font-size="15" font-weight="700" font-family="Fira Code, monospace">0.00V | 0 mA</text>
+          <text id="svgS2St" x="716" y="216" fill="#94a3b8" font-size="12" font-family="Fira Sans, sans-serif">TRỐNG</text>
+        </svg>
+      </div>
+
+      <div class="flow-explain">
+        <span id="flowExplainText">Hệ thống đang chờ tải hoặc khay pin chưa đóng sạc.</span>
+        <span class="mono" style="font-size:0.78rem; color: var(--fg-muted);">Ghi chú: Lưới 5V ước tính từ P_tải / 0.85 - P_NLMT</span>
+      </div>
+
+      <div id="demoQuickBar" class="demo-bar" aria-label="Kịch bản giả lập nhanh">
+        <span style="font-size: 0.82rem; color: var(--fg-muted); font-weight: 600;">Kịch bản Demo:</span>
+        <button type="button" class="demo-chip" data-scenario="sunny">Nắng tốt (100% NLMT)</button>
+        <button type="button" class="demo-chip" data-scenario="cloudy">Mây che (Kết hợp D1 + D2)</button>
+        <button type="button" class="demo-chip" data-scenario="night">Ban đêm (Lưới 5V)</button>
+        <button type="button" class="demo-chip" data-scenario="fault_temp">Lỗi quá nhiệt (&gt;50°C)</button>
+      </div>
+    </section>
+
+    <!-- 2 BATTERY CHARGING SLOTS -->
+    <section class="slots-grid" aria-label="Chi tiết 2 khay sạc pin 18650">
+      <!-- Slot 1 -->
+      <article id="slotCard1" class="glass-card slot-card">
+        <div class="slot-header">
+          <div class="slot-title-group">
+            <span class="slot-num mono">01</span>
+            <div>
+              <h2 class="section-title" style="font-size:1.02rem;">Khay Sạc 1 (INA3221 CH2)</h2>
+              <p class="section-sub">Điều khiển Relay R1 &bull; Chân G25 &bull; OLED 0x3C</p>
+            </div>
+          </div>
+          <span id="s1Badge" class="status-badge">TRỐNG</span>
+        </div>
+
+        <div class="battery-visual">
+          <div class="cell-shell" aria-hidden="true">
+            <div class="cell-body"><div id="s1SocFill" class="cell-fill"></div></div>
+            <div class="cell-tip"></div>
+          </div>
+          <div class="soc-meta">
+            <div class="soc-top">
+              <span class="soc-pct mono" id="s1SocText">0%</span>
+              <span class="soc-note">Ước tính SoC (3.00V - 4.20V)</span>
+            </div>
+            <span id="s1HealthNote" class="soc-note">Chưa phát hiện pin trong khay</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <div class="metric-label"><span>Điện áp pin</span><span class="mono">Max 4.25V</span></div>
+            <div id="s1V" class="metric-val mono">0.000 V</div>
+            <div class="mini-track"><div id="s1VBar" class="mini-bar" style="background: var(--grid);"></div></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label"><span>Dòng sạc</span><span class="mono">Cắt đầy 80mA</span></div>
+            <div id="s1I" class="metric-val mono">0 mA</div>
+            <div id="s1ISub" class="metric-sub mono">Ngưỡng tải: 15 mA</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label"><span>Công suất &amp; Phiên</span><span class="mono">Tích lũy</span></div>
+            <div id="s1P" class="metric-val mono">0.00 W</div>
+            <div id="s1Energy" class="metric-sub mono">0 mAh &bull; 0.000 Wh</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label"><span>Nhiệt độ DS18B20</span><span class="mono">Max 50.0°C</span></div>
+            <div id="s1T" class="metric-val mono">0.0 °C</div>
+            <div class="mini-track"><div id="s1TBar" class="mini-bar" style="background: var(--accent);"></div></div>
+          </div>
+        </div>
+
+        <div class="slot-footer">
+          <div class="relay-state">
+            <span id="s1RelayDot" class="relay-dot" aria-hidden="true"></span>
+            <span>Relay R1: <strong id="s1RelayText" class="mono">OFF</strong></span>
+          </div>
+          <div class="slot-actions">
+            <button type="button" id="s1ToggleBtn" class="btn-primary" data-slot="1" data-cmd="toggle">Bật / Tắt Sạc</button>
+            <button type="button" id="s1ResetBtn" class="btn-secondary" data-slot="1" data-cmd="reset">Xóa Lỗi</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slot 2 -->
+      <article id="slotCard2" class="glass-card slot-card">
+        <div class="slot-header">
+          <div class="slot-title-group">
+            <span class="slot-num mono">02</span>
+            <div>
+              <h2 class="section-title" style="font-size:1.02rem;">Khay Sạc 2 (INA3221 CH3)</h2>
+              <p class="section-sub">Điều khiển Relay R2 &bull; Chân G26 &bull; OLED 0x3D</p>
+            </div>
+          </div>
+          <span id="s2Badge" class="status-badge">TRỐNG</span>
+        </div>
+
+        <div class="battery-visual">
+          <div class="cell-shell" aria-hidden="true">
+            <div class="cell-body"><div id="s2SocFill" class="cell-fill"></div></div>
+            <div class="cell-tip"></div>
+          </div>
+          <div class="soc-meta">
+            <div class="soc-top">
+              <span class="soc-pct mono" id="s2SocText">0%</span>
+              <span class="soc-note">Ước tính SoC (3.00V - 4.20V)</span>
+            </div>
+            <span id="s2HealthNote" class="soc-note">Chưa phát hiện pin trong khay</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <div class="metric-label"><span>Điện áp pin</span><span class="mono">Max 4.25V</span></div>
+            <div id="s2V" class="metric-val mono">0.000 V</div>
+            <div class="mini-track"><div id="s2VBar" class="mini-bar" style="background: var(--grid);"></div></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label"><span>Dòng sạc</span><span class="mono">Cắt đầy 80mA</span></div>
+            <div id="s2I" class="metric-val mono">0 mA</div>
+            <div id="s2ISub" class="metric-sub mono">Ngưỡng tải: 15 mA</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label"><span>Công suất &amp; Phiên</span><span class="mono">Tích lũy</span></div>
+            <div id="s2P" class="metric-val mono">0.00 W</div>
+            <div id="s2Energy" class="metric-sub mono">0 mAh &bull; 0.000 Wh</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label"><span>Nhiệt độ DS18B20</span><span class="mono">Max 50.0°C</span></div>
+            <div id="s2T" class="metric-val mono">0.0 °C</div>
+            <div class="mini-track"><div id="s2TBar" class="mini-bar" style="background: var(--accent);"></div></div>
+          </div>
+        </div>
+
+        <div class="slot-footer">
+          <div class="relay-state">
+            <span id="s2RelayDot" class="relay-dot" aria-hidden="true"></span>
+            <span>Relay R2: <strong id="s2RelayText" class="mono">OFF</strong></span>
+          </div>
+          <div class="slot-actions">
+            <button type="button" id="s2ToggleBtn" class="btn-primary" data-slot="2" data-cmd="toggle">Bật / Tắt Sạc</button>
+            <button type="button" id="s2ResetBtn" class="btn-secondary" data-slot="2" data-cmd="reset">Xóa Lỗi</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- REAL-TIME DUAL CHARTS -->
+    <section class="charts-grid" aria-label="Biểu đồ theo dõi thời gian thực">
+      <!-- Chart 1: Power -->
+      <article class="glass-card chart-card">
+        <div class="chart-toolbar">
+          <div>
+            <h2 class="section-title">Biểu đồ công suất nguồn &amp; tải (W)</h2>
+            <p class="section-sub">So sánh công suất thu NLMT, bù điện lưới 5V và tổng tải 2 khay</p>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <div class="tab-group" role="group" aria-label="Khung thời gian biểu đồ">
+              <button type="button" class="tab-btn win-btn" data-win="60" aria-selected="true">60 giây</button>
+              <button type="button" class="tab-btn win-btn" data-win="180" aria-selected="false">3 phút</button>
+            </div>
+            <button type="button" id="btnTogglePowerTable" class="btn-secondary" style="min-height:36px; padding:0 10px; font-size:0.8rem;" aria-expanded="false">Bảng số</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <button type="button" class="legend-chip series-toggle" data-series="solar" aria-pressed="true">
+            <span class="swatch-line" style="color:#f59e0b;"></span>
+            <span>NLMT (CH1)</span>
+          </button>
+          <button type="button" class="legend-chip series-toggle" data-series="grid" aria-pressed="true">
+            <span class="swatch-line dashed" style="color:#38bdf8;"></span>
+            <span>Lưới 5V (Ước tính)</span>
+          </button>
+          <button type="button" class="legend-chip series-toggle" data-series="load" aria-pressed="true">
+            <span class="swatch-line" style="color:#22c55e;"></span>
+            <span>Tổng tải sạc</span>
+          </button>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="powerChart" aria-label="Biểu đồ đường thời gian thực công suất NLMT, điện lưới 5V và tải sạc"></canvas>
+          <div id="powerTooltip" class="chart-tooltip mono"></div>
+        </div>
+
+        <div id="powerTableWrap" class="a11y-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Thời gian</th><th>NLMT (W)</th><th>Lưới 5V (W)</th><th>Tải sạc (W)</th><th>% NLMT</th></tr>
+            </thead>
+            <tbody id="powerTableBody" class="mono"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Chart 2: Slot Metrics -->
+      <article class="glass-card chart-card">
+        <div class="chart-toolbar">
+          <div>
+            <h2 class="section-title">Thông số 2 Khay Pin theo thời gian</h2>
+            <p class="section-sub">Theo dõi điện áp, dòng nạp hoặc nhiệt độ kèm ngưỡng an toàn</p>
+          </div>
+          <div class="tab-group" role="tablist" aria-label="Chọn đại lượng khay pin">
+            <button type="button" class="tab-btn metric-tab" role="tab" data-metric="v" aria-selected="true">Điện áp (V)</button>
+            <button type="button" class="tab-btn metric-tab" role="tab" data-metric="i" aria-selected="false">Dòng (mA)</button>
+            <button type="button" class="tab-btn metric-tab" role="tab" data-metric="t" aria-selected="false">Nhiệt độ (°C)</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-chip"><span class="swatch-line" style="color:#22c55e;"></span>Khay 1 (CH2)</span>
+          <span class="legend-chip"><span class="swatch-line dashed" style="color:#a855f7;"></span>Khay 2 (CH3)</span>
+          <span id="slotLimitLegend" class="legend-chip"><span class="swatch-line dotted" style="color:#ef4444;"></span>Ngưỡng bảo vệ 4.25 V</span>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="slotChart" aria-label="Biểu đồ điện áp, dòng sạc hoặc nhiệt độ của 2 khay pin 18650"></canvas>
+          <div id="slotTooltip" class="chart-tooltip mono"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- BOTTOM ROW: EVENTS + SAFETY SPECS -->
+    <section class="bottom-grid" aria-label="Nhật ký sự kiện và ngưỡng bảo vệ">
+      <article class="glass-card panel-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Nhật ký sự kiện &amp; chuyển nguồn</h2>
+            <p class="section-sub">Ghi nhận chuyển đổi Diode NLMT/Lưới, trạng thái sạc và cảnh báo bảo vệ</p>
+          </div>
+          <button type="button" id="btnClearEvents" class="btn-secondary" style="min-height:38px; padding:0 12px; font-size:0.8rem;">Xóa nhật ký</button>
+        </div>
+        <ul id="eventList" class="event-list"></ul>
+      </article>
+
+      <article class="glass-card panel-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Ngưỡng bảo vệ phần cứng (Config.h)</h2>
+            <p class="section-sub">Cơ chế ngắt cứng bảo vệ cell 18650 trên ESP32</p>
+          </div>
+          <span id="wifiBadge" class="status-badge mono">Wi-Fi: --</span>
+        </div>
+
+        <div class="limits-list">
+          <div class="limit-row">
+            <span class="limit-name">Ngắt khẩn cấp quá áp (HARD_MAX_VOLTAGE)</span>
+            <span id="limMaxV" class="limit-val mono">4.25 V</span>
+          </div>
+          <div class="limit-row">
+            <span class="limit-name">Ngưỡng đầy pin (FULL_CHARGE_V / I)</span>
+            <span id="limFull" class="limit-val mono">4.15 V / 80 mA</span>
+          </div>
+          <div class="limit-row">
+            <span class="limit-name">Ngắt khẩn cấp quá nhiệt (HARD_MAX_TEMP)</span>
+            <span id="limMaxT" class="limit-val mono">50.0 °C</span>
+          </div>
+          <div class="limit-row">
+            <span class="limit-name">Phân bổ kênh INA3221 (0x40)</span>
+            <span class="limit-val mono">CH1: NLMT | CH2: K1 | CH3: K2</span>
+          </div>
+          <div class="limit-row">
+            <span class="limit-name">Cấu hình ghép nguồn Diode</span>
+            <span class="limit-val mono">D1 (NLMT) + D2 (5.00V Lưới)</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- CONNECTION MODAL -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="modalTitle" class="modal-title">Cài đặt kết nối ESP32 &amp; Node-RED</h2>
+        <button type="button" id="btnCloseModal" class="btn-secondary" style="min-height:40px; min-width:40px; padding:0;" aria-label="Đóng hộp thoại">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="form-field">
+        <label for="cfgMode">Nguồn dữ liệu</label>
+        <select id="cfgMode" class="form-select">
+          <option value="mqtt">MQTT Broker (Khuyên dùng - real-time từ ESP32)</option>
+          <option value="http">HTTP Polling (Node-RED gọi trực tiếp IP ESP32)</option>
+          <option value="demo">Demo giả lập (Không cần cắm phần cứng)</option>
+        </select>
+        <p class="form-hint">Khi nhận được gói tin MQTT từ ESP32, hệ thống tự động hiển thị trạng thái MQTT LIVE.</p>
+      </div>
+
+      <div class="form-field" id="grpEspIp">
+        <label for="cfgEspIp">Địa chỉ IP của ESP32 (dùng cho chế độ HTTP Polling)</label>
+        <input id="cfgEspIp" type="text" class="form-input mono" placeholder="192.168.1.50" value="192.168.1.50">
+        <p class="form-hint">Xem địa chỉ IP của ESP32 trong Serial Monitor khi khởi động.</p>
+      </div>
+
+      <div class="form-field" id="grpDemoScenario">
+        <label for="cfgScenario">Kịch bản giả lập mặc định</label>
+        <select id="cfgScenario" class="form-select">
+          <option value="sunny">Nắng tốt - 100% NLMT qua Diode D1</option>
+          <option value="cloudy">Mây che - Kết hợp NLMT (D1) + Lưới 5V (D2)</option>
+          <option value="night">Ban đêm - Điện lưới 5V qua Diode D2</option>
+          <option value="fault_temp">Mô phỏng lỗi Quá nhiệt (&gt; 50°C)</option>
+          <option value="fault_ov">Mô phỏng lỗi Quá áp (&gt; 4.25V)</option>
+        </select>
+      </div>
+
+      <div class="topic-box mono">
+        <div><strong>MQTT Telemetry:</strong> charger/station/telemetry</div>
+        <div><strong>MQTT Control:</strong> charger/station/control</div>
+        <div><strong>MQTT LWT:</strong> charger/station/lwt</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnCancelModal" class="btn-secondary">Hủy</button>
+        <button type="button" id="btnSaveModal" class="btn-primary">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        paused: false,
+        hostedOnNodeRed: window.location.protocol !== 'file:',
+        config: { mode: 'demo', espIp: '192.168.1.50', demoScenario: 'sunny' },
+        health: { mqttOnline: false, httpOnline: false, lastRxMs: 0, stale: false, espLwt: 'unknown' },
+        latest: null,
+        history: [],
+        events: [],
+        chartWinSec: 60,
+        slotMetric: 'v',
+        visibleSeries: { solar: true, grid: true, load: true },
+        hoverPowerIdx: -1,
+        hoverSlotIdx: -1,
+        lastFocusEl: null
+      };
+
+      // Local fallback simulator when opened directly via file:// without Node-RED
+      const localSim = {
+        tick: 0,
+        s1: { v: 3.74, i: 0.92, t: 31.4, r: 1, st: 'DANG SAC', code: 2, fault: 0, paused: 0, mah: 420.5, wh: 1.572 },
+        s2: { v: 3.92, i: 0.68, t: 30.8, r: 1, st: 'DANG SAC', code: 2, fault: 0, paused: 0, mah: 690.2, wh: 2.615 },
+        build() {
+          this.tick++;
+          const sc = state.config.demoScenario || 'sunny';
+          const wave = Math.sin(this.tick * 0.25) * 0.12;
+          let solV = 5.45, solI = 1.65;
+          if (sc === 'cloudy') { solV = 5.05; solI = 0.52 + wave * 0.5; }
+          else if (sc === 'night') { solV = 0.12; solI = 0.0; }
+          else if (sc === 'fault_temp') { solV = 5.38; solI = 1.1; this.s1.t = 51.6; this.s1.r = 0; this.s1.st = 'QUA NHIET!'; this.s1.code = 4; this.s1.fault = 2; }
+          else if (sc === 'fault_ov') { solV = 5.40; solI = 1.1; this.s1.v = 4.29; this.s1.r = 0; this.s1.st = 'QUA AP!'; this.s1.code = 4; this.s1.fault = 1; }
+          else {
+            if (this.s1.fault === 0 && !this.s1.paused) { this.s1.r = 1; this.s1.st = 'DANG SAC'; this.s1.code = 2; this.s1.t = 31.2 + Math.abs(wave) * 2.5; }
+          }
+          [this.s1, this.s2].forEach((s) => {
+            if (s.r && s.fault === 0) {
+              s.v = Math.min(4.14, s.v + 0.0005);
+              s.p = +(s.v * s.i).toFixed(3);
+              s.mah = +(s.mah + (s.i * 1000) / 3600).toFixed(1);
+              s.wh = +(s.wh + s.p / 3600).toFixed(3);
+            } else {
+              s.i = 0;
+              s.p = 0;
+            }
+          });
+          const loadW = +(this.s1.p + this.s2.p).toFixed(2);
+          const busEstW = loadW > 0.02 ? +(loadW / 0.85).toFixed(2) : 0;
+          const solW = +(solV * Math.max(0, solI)).toFixed(2);
+          const dSolar = solI >= 0.015 && solV >= 4.3 ? 1 : 0;
+          const effSolar = dSolar ? Math.min(solW, busEstW) : 0;
+          const gridEstW = busEstW > 0.02 ? Math.max(0, +(busEstW - effSolar).toFixed(2)) : 0;
+          const dGrid = gridEstW >= 0.05 ? 1 : 0;
+          const solarPct = busEstW > 0.02 ? Math.min(100, +((effSolar / busEstW) * 100).toFixed(1)) : (dSolar ? 100 : 0);
+          let mode = 'STANDBY';
+          if (busEstW <= 0.02) mode = dSolar ? 'SOLAR_IDLE' : 'STANDBY';
+          else if (dSolar && !dGrid) mode = 'SOLAR';
+          else if (dSolar && dGrid) mode = 'HYBRID';
+          else mode = 'GRID';
+
+          return {
+            ts: Date.now(),
+            wifi: { ssid: 'Demo-Offline', rssi: -52, ip: '127.0.0.1' },
+            mqtt: 0,
+            s1: { ...this.s1, online: 1 },
+            s2: { ...this.s2, online: 1 },
+            solar: { on: 1, v: +solV.toFixed(3), i: +Math.max(0, solI).toFixed(3), p: solW },
+            power: { mode, load_w: loadW, bus_est_w: busEstW, solar_w: solW, grid_est_w: gridEstW, solar_pct: solarPct, grid_v_nom: 5.0, d_solar: dSolar, d_grid: dGrid },
+            limits: { max_v: 4.25, full_v: 4.15, full_i: 0.08, max_t: 50.0 }
+          };
+        }
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      const MODE_LABELS = {
+        SOLAR: '100% NLMT (Diode D1 dẫn)',
+        HYBRID: 'KẾT HỢP NLMT (D1) + LƯỚI 5V (D2)',
+        GRID: 'ĐIỆN LƯỚI 5V (Diode D2 dẫn)',
+        SOLAR_IDLE: 'NLMT SẴN SÀNG (Không tải)',
+        STANDBY: 'CHỜ TẢI'
+      };
+
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      function badgeStyle(slot) {
+        if (!slot.online) return { cls: 'fault', text: 'LỖI CẢM BIẾN' };
+        if (slot.paused && slot.code === 1) return { cls: 'paused', text: 'TẠM DỪNG' };
+        switch (slot.code) {
+          case 2: return { cls: 'charging', text: 'ĐANG SẠC' };
+          case 3: return { cls: 'full', text: 'ĐẦY PIN' };
+          case 4:
+            if (slot.fault === 1) return { cls: 'fault', text: 'QUÁ ÁP!' };
+            if (slot.fault === 2) return { cls: 'fault', text: 'QUÁ NHIỆT!' };
+            return { cls: 'fault', text: 'LỖI!' };
+          case 1: return { cls: 'standby', text: 'CHỜ SẠC' };
+          default: return { cls: '', text: 'TRỐNG' };
+        }
+      }
+
+      function calcSoc(v) {
+        if (v < 1.5) return 0;
+        const pct = ((v - 3.0) / (4.2 - 3.0)) * 100;
+        return Math.max(0, Math.min(100, Math.round(pct)));
+      }
+
+      function updateSlotCard(idx, s) {
+        const p = 's' + idx;
+        const card = el('slotCard' + idx);
+        const info = badgeStyle(s);
+
+        card.classList.toggle('is-charging', s.code === 2);
+        card.classList.toggle('is-fault', s.code === 4 || !s.online);
+        card.classList.toggle('is-full', s.code === 3);
+
+        const badge = el(p + 'Badge');
+        badge.className = 'status-badge ' + info.cls;
+        badge.textContent = info.text;
+
+        const soc = calcSoc(s.v);
+        el(p + 'SocText').textContent = s.v >= 1.5 ? soc + '%' : '--';
+        const fill = el(p + 'SocFill');
+        fill.style.width = soc + '%';
+        if (s.code === 4) fill.style.background = 'linear-gradient(90deg, #dc2626, #ef4444)';
+        else if (s.code === 3) fill.style.background = 'linear-gradient(90deg, #059669, #10b981)';
+        else fill.style.background = 'linear-gradient(90deg, #16a34a, #22c55e)';
+
+        if (s.v < 1.5) el(p + 'HealthNote').textContent = 'Chưa phát hiện pin trong khay';
+        else if (s.code === 4) el(p + 'HealthNote').textContent = 'Đã ngắt relay bảo vệ phần cứng — kiểm tra pin trước khi xóa lỗi';
+        else if (s.code === 3) el(p + 'HealthNote').textContent = 'Pin đã nạp đầy và tự động khóa sạc an toàn';
+        else if (s.r) el(p + 'HealthNote').textContent = 'Đang nạp dòng ổn định, theo dõi áp và nhiệt liên tục';
+        else el(p + 'HealthNote').textContent = s.paused ? 'Đang tạm dừng thủ công từ người dùng' : 'Đã nhận diện pin, sẵn sàng đóng sạc';
+
+        el(p + 'V').textContent = s.v.toFixed(3) + ' V';
+        const vPct = Math.max(0, Math.min(100, ((s.v - 2.5) / (4.25 - 2.5)) * 100));
+        const vBar = el(p + 'VBar');
+        vBar.style.width = (s.v >= 1.5 ? vPct : 0) + '%';
+        vBar.style.background = s.v > 4.2 ? 'var(--danger)' : 'var(--grid)';
+
+        el(p + 'I').textContent = Math.round(s.i * 1000) + ' mA';
+        el(p + 'P').textContent = (s.p != null ? s.p : s.v * s.i).toFixed(2) + ' W';
+        el(p + 'Energy').textContent = Math.round(s.mah || 0) + ' mAh • ' + (s.wh || 0).toFixed(3) + ' Wh';
+
+        el(p + 'T').textContent = s.t.toFixed(1) + ' °C';
+        const tPct = Math.max(0, Math.min(100, (s.t / 55) * 100));
+        const tBar = el(p + 'TBar');
+        tBar.style.width = tPct + '%';
+        tBar.style.background = s.t >= 48 ? 'var(--danger)' : (s.t >= 42 ? 'var(--warn)' : 'var(--accent)');
+
+        el(p + 'RelayDot').classList.toggle('on', !!s.r);
+        el(p + 'RelayText').textContent = s.r ? 'ON (ĐANG ĐÓNG)' : 'OFF (NGẮT)';
+
+        const tBtn = el(p + 'ToggleBtn');
+        tBtn.classList.toggle('is-on', !!s.r);
+        tBtn.textContent = s.r ? 'Tạm dừng sạc' : 'Bật sạc';
+      }
+
+      function updateSchematic(d) {
+        const pwr = d.power || {};
+        const sol = d.solar || {};
+        const mode = pwr.mode || 'STANDBY';
+
+        const modeBadge = el('powerModeBadge');
+        modeBadge.setAttribute('data-mode', mode);
+        modeBadge.textContent = MODE_LABELS[mode] || mode;
+
+        el('svgSolarVal').textContent = (sol.p || 0).toFixed(2) + ' W';
+        el('svgSolarSub').textContent = (sol.v || 0).toFixed(2) + 'V | ' + Math.round((sol.i || 0) * 1000) + ' mA';
+
+        el('svgGridVal').textContent = (pwr.grid_est_w || 0).toFixed(2) + ' W';
+        const gridEstMa = Math.round(((pwr.grid_est_w || 0) / (pwr.grid_v_nom || 5.0)) * 1000);
+        el('svgGridSub').textContent = (pwr.grid_v_nom || 5.0).toFixed(2) + 'V | ~' + gridEstMa + ' mA';
+
+        el('svgBusVal').textContent = (pwr.bus_est_w || 0).toFixed(2) + ' W';
+        el('svgBusSub').textContent = 'Tải sạc: ' + (pwr.load_w || 0).toFixed(2) + ' W';
+
+        el('svgS1Val').textContent = d.s1.v.toFixed(2) + 'V | ' + Math.round(d.s1.i * 1000) + ' mA';
+        el('svgS1St').textContent = badgeStyle(d.s1).text;
+        el('svgS2Val').textContent = d.s2.v.toFixed(2) + 'V | ' + Math.round(d.s2.i * 1000) + ' mA';
+        el('svgS2St').textContent = badgeStyle(d.s2).text;
+
+        el('svgR1Text').textContent = d.s1.r ? 'R1 ON' : 'R1 OFF';
+        el('svgR1Text').setAttribute('fill', d.s1.r ? '#86efac' : '#94a3b8');
+        el('svgR2Text').textContent = d.s2.r ? 'R2 ON' : 'R2 OFF';
+        el('svgR2Text').setAttribute('fill', d.s2.r ? '#d8b4fe' : '#94a3b8');
+
+        const d1On = !!pwr.d_solar;
+        const d2On = !!pwr.d_grid;
+        el('svgD1State').textContent = d1On ? 'DẪN' : 'KHÓA';
+        el('svgD1State').setAttribute('fill', d1On ? '#fbbf24' : '#64748b');
+        el('svgD1Tri').setAttribute('fill', d1On ? '#f59e0b' : '#475569');
+        el('svgD1Bar').setAttribute('stroke', d1On ? '#f59e0b' : '#475569');
+
+        el('svgD2State').textContent = d2On ? 'DẪN' : 'NGHỈ';
+        el('svgD2State').setAttribute('fill', d2On ? '#38bdf8' : '#64748b');
+        el('svgD2Tri').setAttribute('fill', d2On ? '#38bdf8' : '#475569');
+        el('svgD2Bar').setAttribute('stroke', d2On ? '#38bdf8' : '#475569');
+
+        const setFlow = (id, active, watts) => {
+          const path = el(id);
+          path.classList.toggle('active', active);
+          path.classList.toggle('fast', active && watts >= 5.0);
+          path.classList.toggle('slow', active && watts < 2.0);
+        };
+
+        setFlow('flowSolar', d1On && (pwr.load_w > 0.02 || sol.p > 0.1), sol.p || 0);
+        setFlow('flowGrid', d2On, pwr.grid_est_w || 0);
+        setFlow('flowBus', (pwr.load_w || 0) > 0.02, pwr.load_w || 0);
+        setFlow('flowSlot1', !!d.s1.r && d.s1.i > 0.015, d.s1.p || 0);
+        setFlow('flowSlot2', !!d.s2.r && d.s2.i > 0.015, d.s2.p || 0);
+
+        const exp = el('flowExplainText');
+        if (mode === 'SOLAR') {
+          exp.textContent = 'Tấm pin NLMT đang cấp 100% công suất qua Diode D1; Diode D2 khóa ngược nên không tiêu thụ điện lưới.';
+        } else if (mode === 'HYBRID') {
+          exp.textContent = 'Chế độ ghép nguồn: NLMT cấp ' + Math.round(pwr.solar_pct) + '% qua Diode D1, Adapter 5V tự động bù phần thiếu qua Diode D2.';
+        } else if (mode === 'GRID') {
+          exp.textContent = 'Không đủ bức xạ NLMT (D1 khóa); Adapter điện lưới 5V gánh toàn bộ tải sạc qua Diode D2.';
+        } else if (mode === 'SOLAR_IDLE') {
+          exp.textContent = 'NLMT đang sẵn sàng ở mức ' + (sol.v || 0).toFixed(2) + 'V, các khay sạc đang trống hoặc đã đầy pin.';
+        } else {
+          exp.textContent = 'Hệ thống đang ở trạng thái chờ tải; hai Diode ghép nguồn D1 & D2 sẵn sàng cấp điện ngay khi đóng Relay.';
+        }
+      }
+
+      function renderLiveStatus() {
+        const pill = el('liveStatusPill');
+        const txt = el('liveStatusText');
+        const m = state.config.mode;
+        const timeStr = state.latest ? new Date().toLocaleTimeString('vi-VN') : '--:--:--';
+
+        if (state.paused) {
+          pill.setAttribute('data-state', 'paused');
+          txt.textContent = 'ĐÃ TẠM DỪNG HIỂN THỊ';
+          return;
+        }
+        if (m === 'demo') {
+          pill.setAttribute('data-state', 'demo');
+          txt.textContent = (state.hostedOnNodeRed ? 'DEMO GIẢ LẬP' : 'PREVIEW OFFLINE') + ' • ' + timeStr;
+          return;
+        }
+        if (state.health.stale) {
+          pill.setAttribute('data-state', 'stale');
+          txt.textContent = (m === 'mqtt' ? 'MQTT' : 'HTTP') + ' MẤT TÍN HIỆU (>5s)';
+          return;
+        }
+        pill.setAttribute('data-state', 'live');
+        txt.textContent = (m === 'mqtt' ? 'MQTT LIVE' : 'HTTP LIVE') + ' • ' + timeStr;
+      }
+
+      function renderAll() {
+        const d = state.latest;
+        if (!d) return;
+
+        renderLiveStatus();
+
+        // KPIs
+        const sol = d.solar || {};
+        const pwr = d.power || {};
+        el('kpiSolarW').textContent = (sol.p || 0).toFixed(2) + ' W';
+        el('kpiSolarV').textContent = (sol.v || 0).toFixed(3) + ' V';
+        el('kpiSolarI').textContent = Math.round((sol.i || 0) * 1000) + ' mA';
+
+        el('kpiGridW').textContent = (pwr.grid_est_w || 0).toFixed(2) + ' W';
+        const gridMa = Math.round(((pwr.grid_est_w || 0) / (pwr.grid_v_nom || 5.0)) * 1000);
+        el('kpiGridV').textContent = (pwr.grid_v_nom || 5.0).toFixed(2) + ' V danh định';
+        el('kpiGridI').textContent = '~' + gridMa + ' mA';
+
+        el('kpiLoadW').textContent = (pwr.load_w || 0).toFixed(2) + ' W';
+        const activeCnt = (d.s1.r ? 1 : 0) + (d.s2.r ? 1 : 0);
+        const totalWh = (d.s1.wh || 0) + (d.s2.wh || 0);
+        el('kpiActiveSlots').textContent = activeCnt + '/2 khay đang sạc';
+        el('kpiTotalWh').textContent = totalWh.toFixed(3) + ' Wh';
+
+        const pct = Math.round(pwr.solar_pct || 0);
+        el('kpiSolarPct').textContent = pct + '%';
+        const hasLoad = (pwr.load_w || 0) > 0.02;
+        el('mixSolarBar').style.width = (hasLoad ? pct : (pwr.d_solar ? 100 : 0)) + '%';
+        el('mixGridBar').style.width = (hasLoad ? (100 - pct) : 0) + '%';
+        el('kpiModeNote').textContent = MODE_LABELS[pwr.mode] || pwr.mode;
+
+        // Demo quick bar visibility
+        const demoBar = el('demoQuickBar');
+        demoBar.classList.toggle('visible', state.config.mode === 'demo');
+        document.querySelectorAll('.demo-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.scenario === state.config.demoScenario);
+        });
+
+        updateSchematic(d);
+        updateSlotCard(1, d.s1);
+        updateSlotCard(2, d.s2);
+
+        // Limits & WiFi
+        if (d.limits) {
+          el('limMaxV').textContent = d.limits.max_v.toFixed(2) + ' V';
+          el('limFull').textContent = d.limits.full_v.toFixed(2) + ' V / ' + Math.round(d.limits.full_i * 1000) + ' mA';
+          el('limMaxT').textContent = d.limits.max_t.toFixed(1) + ' °C';
+        }
+        if (d.wifi) {
+          el('wifiBadge').textContent = d.wifi.ip && d.wifi.ip !== '0.0.0.0'
+            ? (d.wifi.ip + ' (' + d.wifi.rssi + ' dBm)')
+            : 'Offline';
+        }
+
+        renderEvents();
+        renderCharts();
+        renderPowerTable();
+      }
+
+      function renderEvents() {
+        const list = el('eventList');
+        if (!state.events || state.events.length === 0) {
+          list.innerHTML = '<li class="event-item"><span class="event-time mono">--:--:--</span><span>Chưa có sự kiện nào được ghi nhận.</span><span></span></li>';
+          return;
+        }
+        const html = state.events.slice(0, 25).map((ev) => {
+          const lvl = ev.level || 'info';
+          const tag = lvl === 'danger' ? 'CẢNH BÁO' : (lvl === 'warn' ? 'CHÚ Ý' : (lvl === 'success' ? 'HOÀN TẤT' : 'THÔNG TIN'));
+          return '<li class="event-item" data-level="' + lvl + '">' +
+            '<span class="event-time mono">' + (ev.time || '') + '</span>' +
+            '<span>' + escapeHtml(ev.msg || '') + '</span>' +
+            '<span class="status-badge ' + (lvl === 'danger' ? 'fault' : (lvl === 'warn' ? 'paused' : (lvl === 'success' ? 'charging' : ''))) + '" style="font-size:0.7rem;padding:2px 8px;">' + tag + '</span>' +
+            '</li>';
+        }).join('');
+        list.innerHTML = html;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function renderPowerTable() {
+        const wrap = el('powerTableWrap');
+        if (!wrap.classList.contains('visible')) return;
+        const rows = state.history.slice(-10).reverse();
+        el('powerTableBody').innerHTML = rows.map((pt) =>
+          '<tr><td>' + pt.t + '</td><td>' + pt.solarW.toFixed(2) + '</td><td>' + pt.gridW.toFixed(2) + '</td><td>' + pt.loadW.toFixed(2) + '</td><td>' + Math.round(pt.solarPct) + '%</td></tr>'
+        ).join('');
+      }
+
+      // HIGH-DPI CANVAS STREAMING CHART ENGINE
+      function drawLineChart(canvas, seriesList, yRange, limitLine, hoverIdx, tooltipEl, unit) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(180, Math.floor(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 16, right: 14, bottom: 26, left: 46 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        const slice = state.history.slice(-state.chartWinSec);
+        const n = slice.length;
+
+        let yMin = yRange.min;
+        let yMax = yRange.max;
+        if (yRange.auto && n > 0) {
+          let maxVal = yRange.floorMax || 2;
+          seriesList.forEach((sr) => {
+            if (!sr.visible) return;
+            slice.forEach((pt) => { if (pt[sr.key] > maxVal) maxVal = pt[sr.key]; });
+          });
+          if (limitLine && limitLine.val > maxVal) maxVal = limitLine.val;
+          yMax = Math.ceil(maxVal * 1.18 * 10) / 10;
+        }
+        const spanY = Math.max(0.1, yMax - yMin);
+        const toY = (v) => pad.top + plotH - ((v - yMin) / spanY) * plotH;
+        const toX = (i) => pad.left + (n <= 1 ? plotW : (i / (n - 1)) * plotW);
+
+        // Grid lines + Y labels
+        ctx.font = '11px "Fira Code", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const ticks = 4;
+        for (let t = 0; t <= ticks; t++) {
+          const val = yMin + (spanY * t) / ticks;
+          const y = toY(val);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(val.toFixed(yRange.decimals), pad.left - 6, y);
+        }
+
+        // Safety Limit Line
+        if (limitLine && limitLine.val >= yMin && limitLine.val <= yMax) {
+          const ly = toY(limitLine.val);
+          ctx.save();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, ly);
+          ctx.lineTo(w - pad.right, ly);
+          ctx.stroke();
+          ctx.fillStyle = '#fca5a5';
+          ctx.textAlign = 'left';
+          ctx.fillText(limitLine.label, pad.left + 6, ly - 8);
+          ctx.restore();
+        }
+
+        if (n < 2) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.font = '13px "Fira Sans", sans-serif';
+          ctx.fillText('Đang thu thập dữ liệu thời gian thực...', w / 2, h / 2);
+          tooltipEl.classList.remove('visible');
+          return;
+        }
+
+        // X Axis Labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(slice[0].t, pad.left, h - 18);
+        ctx.textAlign = 'center';
+        ctx.fillText(slice[Math.floor(n / 2)].t, pad.left + plotW / 2, h - 18);
+        ctx.textAlign = 'right';
+        ctx.fillText(slice[n - 1].t, w - pad.right, h - 18);
+
+        // Draw series
+        seriesList.forEach((sr) => {
+          if (!sr.visible) return;
+          ctx.save();
+          ctx.strokeStyle = sr.color;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash(sr.dash || []);
+          ctx.beginPath();
+          slice.forEach((pt, idx) => {
+            const x = toX(idx);
+            const y = toY(Math.max(yMin, Math.min(yMax, pt[sr.key] || 0)));
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          if (sr.area) {
+            ctx.lineTo(toX(n - 1), pad.top + plotH);
+            ctx.lineTo(toX(0), pad.top + plotH);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+            grad.addColorStop(0, sr.area);
+            grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // Crosshair hover
+        if (hoverIdx >= 0 && hoverIdx < n) {
+          const hx = toX(hoverIdx);
+          const pt = slice[hoverIdx];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.38)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          let html = '<div style="color:#94a3b8;margin-bottom:4px;">' + pt.t + '</div>';
+          seriesList.forEach((sr) => {
+            if (!sr.visible) return;
+            const val = pt[sr.key] || 0;
+            const y = toY(Math.max(yMin, Math.min(yMax, val)));
+            ctx.fillStyle = sr.color;
+            ctx.beginPath();
+            ctx.arc(hx, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            html += '<div style="display:flex;justify-content:space-between;gap:12px;">' +
+              '<span style="color:' + sr.color + ';">' + sr.label + '</span>' +
+              '<strong>' + val.toFixed(yRange.decimals) + ' ' + unit + '</strong></div>';
+          });
+          tooltipEl.innerHTML = html;
+          tooltipEl.classList.add('visible');
+        } else {
+          tooltipEl.classList.remove('visible');
+        }
+      }
+
+      function renderCharts() {
+        drawLineChart(
+          el('powerChart'),
+          [
+            { key: 'solarW', label: 'NLMT', color: '#f59e0b', area: 'rgba(245, 158, 11, 0.18)', visible: state.visibleSeries.solar },
+            { key: 'gridW', label: 'Lưới 5V', color: '#38bdf8', dash: [6, 5], visible: state.visibleSeries.grid },
+            { key: 'loadW', label: 'Tổng tải', color: '#22c55e', area: 'rgba(34, 197, 94, 0.15)', visible: state.visibleSeries.load }
+          ],
+          { min: 0, max: 12, auto: true, floorMax: 4, decimals: 2 },
+          null,
+          state.hoverPowerIdx,
+          el('powerTooltip'),
+          'W'
+        );
+
+        let slotSeries = [];
+        let yCfg = { min: 0, max: 4.5, auto: false, decimals: 2 };
+        let lim = null;
+        let unit = 'V';
+        if (state.slotMetric === 'v') {
+          slotSeries = [
+            { key: 's1V', label: 'Khay 1', color: '#22c55e', visible: true },
+            { key: 's2V', label: 'Khay 2', color: '#a855f7', dash: [6, 5], visible: true }
+          ];
+          yCfg = { min: 0, max: 4.5, auto: false, decimals: 2 };
+          lim = { val: 4.25, label: 'Max 4.25 V' };
+          unit = 'V';
+        } else if (state.slotMetric === 'i') {
+          slotSeries = [
+            { key: 's1Ma', label: 'Khay 1', color: '#22c55e', visible: true },
+            { key: 's2Ma', label: 'Khay 2', color: '#a855f7', dash: [6, 5], visible: true }
+          ];
+          yCfg = { min: 0, max: 1500, auto: true, floorMax: 1000, decimals: 0 };
+          lim = { val: 80, label: 'Đầy 80 mA' };
+          unit = 'mA';
+        } else {
+          slotSeries = [
+            { key: 's1T', label: 'Khay 1', color: '#22c55e', visible: true },
+            { key: 's2T', label: 'Khay 2', color: '#a855f7', dash: [6, 5], visible: true }
+          ];
+          yCfg = { min: 15, max: 60, auto: false, decimals: 1 };
+          lim = { val: 50.0, label: 'Max 50.0 °C' };
+          unit = '°C';
+        }
+
+        drawLineChart(el('slotChart'), slotSeries, yCfg, lim, state.hoverSlotIdx, el('slotTooltip'), unit);
+      }
+
+      function attachChartHover(canvasId, idxKey) {
+        const canvas = el(canvasId);
+        const updateHover = (clientX) => {
+          const rect = canvas.getBoundingClientRect();
+          const padLeft = 46, padRight = 14;
+          const plotW = Math.max(1, rect.width - padLeft - padRight);
+          const relX = clientX - rect.left - padLeft;
+          const sliceLen = Math.min(state.history.length, state.chartWinSec);
+          if (relX < 0 || relX > plotW || sliceLen < 2) {
+            state[idxKey] = -1;
+          } else {
+            state[idxKey] = Math.round((relX / plotW) * (sliceLen - 1));
+          }
+          renderCharts();
+        };
+        canvas.addEventListener('mousemove', (e) => updateHover(e.clientX));
+        canvas.addEventListener('mouseleave', () => { state[idxKey] = -1; renderCharts(); });
+      }
+
+      // DATA POLLING & COMMANDS
+      async function pollState() {
+        if (state.paused) return;
+        if (!state.hostedOnNodeRed) {
+          pushLocalSample();
+          return;
+        }
+        try {
+          const res = await fetch('/charger/api/state', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data.config) state.config = data.config;
+          if (data.health) state.health = data.health;
+          if (data.latest) state.latest = data.latest;
+          if (Array.isArray(data.history)) state.history = data.history;
+          if (Array.isArray(data.events)) state.events = data.events;
+          renderAll();
+        } catch (err) {
+          // Graceful fallback if opened outside Node-RED
+          state.hostedOnNodeRed = false;
+          pushLocalSample();
+        }
+      }
+
+      function pushLocalSample() {
+        const d = localSim.build();
+        state.latest = d;
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+        state.history.push({
+          t: nowStr,
+          solarW: d.solar.p,
+          gridW: d.power.grid_est_w,
+          loadW: d.power.load_w,
+          solarPct: d.power.solar_pct,
+          s1V: d.s1.v, s2V: d.s2.v,
+          s1Ma: Math.round(d.s1.i * 1000), s2Ma: Math.round(d.s2.i * 1000),
+          s1T: d.s1.t, s2T: d.s2.t
+        });
+        if (state.history.length > 180) state.history.shift();
+        if (state.events.length === 0) {
+          state.events.unshift({ time: nowStr, level: 'info', msg: 'Đang chạy chế độ xem trước ngoại tuyến (Demo).' });
+        }
+        renderAll();
+      }
+
+      async function sendControl(slot, cmd, btnEl) {
+        if (btnEl) btnEl.disabled = true;
+        try {
+          if (!state.hostedOnNodeRed) {
+            if (cmd === 'stop_all') {
+              localSim.s1.r = 0; localSim.s1.paused = 1; localSim.s1.st = 'TAM DUNG'; localSim.s1.code = 1;
+              localSim.s2.r = 0; localSim.s2.paused = 1; localSim.s2.st = 'TAM DUNG'; localSim.s2.code = 1;
+            } else {
+              const s = slot === 1 ? localSim.s1 : localSim.s2;
+              if (cmd === 'reset') { s.fault = 0; s.t = 32; s.v = 3.85; s.code = 1; s.st = 'CHO SAC'; }
+              if (cmd === 'toggle') {
+                if (s.r) { s.r = 0; s.paused = 1; s.code = 1; s.st = 'TAM DUNG'; }
+                else if (s.fault === 0) { s.r = 1; s.paused = 0; s.code = 2; s.st = 'DANG SAC'; s.i = 0.85; }
+              }
+            }
+            pushLocalSample();
+            showToast('Đã thực thi lệnh (Offline Preview)');
+            return;
+          }
+
+          const res = await fetch('/charger/api/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slot, cmd })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            showToast(cmd === 'stop_all' ? 'Đã gửi lệnh NGẮT KHẨN CẤP toàn trạm!' : 'Đã gửi lệnh điều khiển Khay ' + slot);
+            await pollState();
+          } else {
+            showToast('Không thể gửi lệnh: ' + (data.error || 'Lỗi kết nối'));
+          }
+        } catch (e) {
+          showToast('Lỗi kết nối tới Node-RED');
+        } finally {
+          if (btnEl) btnEl.disabled = false;
+        }
+      }
+
+      async function updateConfig(payload) {
+        if (!state.hostedOnNodeRed) {
+          Object.assign(state.config, payload);
+          pushLocalSample();
+          return;
+        }
+        const res = await fetch('/charger/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.config) state.config = data.config;
+        await pollState();
+      }
+
+      // MODAL ACCESSIBILITY
+      function openModal() {
+        state.lastFocusEl = document.activeElement;
+        el('cfgMode').value = state.config.mode || 'demo';
+        el('cfgEspIp').value = state.config.espIp || '192.168.1.50';
+        el('cfgScenario').value = state.config.demoScenario || 'sunny';
+        syncModalFields();
+        el('settingsModal').classList.add('open');
+        el('cfgMode').focus();
+      }
+
+      function closeModal() {
+        el('settingsModal').classList.remove('open');
+        if (state.lastFocusEl && typeof state.lastFocusEl.focus === 'function') {
+          state.lastFocusEl.focus();
+        }
+      }
+
+      function syncModalFields() {
+        const m = el('cfgMode').value;
+        el('grpEspIp').style.display = (m === 'http') ? 'flex' : 'none';
+        el('grpDemoScenario').style.display = (m === 'demo') ? 'flex' : 'none';
+      }
+
+      // WIRE EVENTS
+      el('btnPause').addEventListener('click', () => {
+        state.paused = !state.paused;
+        el('appShell').classList.toggle('paused', state.paused);
+        el('btnPause').classList.toggle('is-active', state.paused);
+        el('btnPause').setAttribute('aria-pressed', state.paused ? 'true' : 'false');
+        el('btnPauseLabel').textContent = state.paused ? 'Tiếp tục' : 'Tạm dừng';
+        renderLiveStatus();
+        showToast(state.paused ? 'Đã tạm dừng cập nhật giao diện' : 'Đã tiếp tục theo dõi trực tiếp');
+      });
+
+      el('btnEstop').addEventListener('click', (e) => sendControl(0, 'stop_all', e.currentTarget));
+      ['s1ToggleBtn', 's1ResetBtn', 's2ToggleBtn', 's2ResetBtn'].forEach((id) => {
+        el(id).addEventListener('click', (e) => {
+          const btn = e.currentTarget;
+          sendControl(Number(btn.dataset.slot), btn.dataset.cmd, btn);
+        });
+      });
+
+      document.querySelectorAll('.demo-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateConfig({ mode: 'demo', demoScenario: btn.dataset.scenario });
+          showToast('Đã chuyển kịch bản: ' + btn.textContent);
+        });
+      });
+
+      document.querySelectorAll('.win-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.chartWinSec = Number(btn.dataset.win);
+          document.querySelectorAll('.win-btn').forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+          renderCharts();
+        });
+      });
+
+      document.querySelectorAll('.metric-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.slotMetric = btn.dataset.metric;
+          document.querySelectorAll('.metric-tab').forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+          const map = { v: 'Ngưỡng bảo vệ 4.25 V', i: 'Ngưỡng đầy pin 80 mA', t: 'Ngưỡng bảo vệ 50.0 °C' };
+          el('slotLimitLegend').innerHTML = '<span class="swatch-line dotted" style="color:#ef4444;"></span>' + map[state.slotMetric];
+          renderCharts();
+        });
+      });
+
+      document.querySelectorAll('.series-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.series;
+          state.visibleSeries[k] = !state.visibleSeries[k];
+          btn.setAttribute('aria-pressed', state.visibleSeries[k] ? 'true' : 'false');
+          renderCharts();
+        });
+      });
+
+      el('btnTogglePowerTable').addEventListener('click', (e) => {
+        const wrap = el('powerTableWrap');
+        const open = wrap.classList.toggle('visible');
+        e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+        renderPowerTable();
+      });
+
+      el('btnClearEvents').addEventListener('click', async () => {
+        if (state.hostedOnNodeRed) {
+          await updateConfig({ action: 'clear_events' });
+        } else {
+          state.events = [];
+          renderEvents();
+        }
+        showToast('Đã xóa nhật ký sự kiện');
+      });
+
+      el('btnExport').addEventListener('click', (e) => {
+        if (!state.hostedOnNodeRed) {
+          e.preventDefault();
+          const header = '\uFEFFThoi gian,NLMT (W),Luoi 5V (W),Tai sac (W),% NLMT,K1 Dien ap (V),K2 Dien ap (V)\n';
+          const body = state.history.map((r) => [r.t, r.solarW, r.gridW, r.loadW, r.solarPct, r.s1V, r.s2V].join(',')).join('\n');
+          const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tram-sac-nlmt-history.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+      });
+
+      el('btnSettings').addEventListener('click', openModal);
+      el('btnCloseModal').addEventListener('click', closeModal);
+      el('btnCancelModal').addEventListener('click', closeModal);
+      el('cfgMode').addEventListener('change', syncModalFields);
+      el('settingsModal').addEventListener('click', (e) => { if (e.target === el('settingsModal')) closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el('settingsModal').classList.contains('open')) closeModal();
+      });
+
+      el('btnSaveModal').addEventListener('click', async () => {
+        const mode = el('cfgMode').value;
+        const espIp = el('cfgEspIp').value.trim() || '192.168.1.50';
+        const demoScenario = el('cfgScenario').value;
+        await updateConfig({ mode, espIp, demoScenario });
+        closeModal();
+        showToast('Đã lưu cấu hình kết nối (' + mode.toUpperCase() + ')');
+      });
+
+      attachChartHover('powerChart', 'hoverPowerIdx');
+      attachChartHover('slotChart', 'hoverSlotIdx');
+      window.addEventListener('resize', renderCharts);
+
+      pollState();
+      setInterval(pollState, 1000);
+    })();
+  </script>
+</body>
+</html>

@@ -9,12 +9,17 @@ BatterySlot::BatterySlot(uint8_t id, uint8_t relayPin, Ina3221Sensor& ina, uint8
     _current(0.0f),
     _temperature(0.0f),
     _relayActive(false),
+    _inaOnline(false),
     _manualPaused(false),
+    _isWakePulsing(false),
     _status(STATUS_EMPTY),
     _fault(FAULT_NONE),
     _fullTimer(0),
     _standbyTimer(0),
     _relayStartTime(0),
+    _lastEnergyMs(0),
+    _sessionMah(0.0f),
+    _sessionWh(0.0f),
     _overVoltCount(0),
     _overTempCount(0),
     _safeRecoverCount(0),
@@ -52,6 +57,7 @@ bool BatterySlot::setRelay(bool enable, bool isManual) {
     _fullTimer = 0;
     _standbyTimer = 0;
     _relayStartTime = 0;
+    _lastEnergyMs = 0;
     if (isManual) _manualPaused = true;
 
     _status = (_voltage >= BATTERY_PRESENT_V) ? STATUS_STANDBY : STATUS_EMPTY;
@@ -87,6 +93,7 @@ bool BatterySlot::setRelay(bool enable, bool isManual) {
   if (isManual) _manualPaused = false;
   _relayActive = true;
   _relayStartTime = millis();
+  _lastEnergyMs = _relayStartTime;
   digitalWrite(_relayPin, RELAY_ON);
   _status = STATUS_CHARGING;
   _fullTimer = 0;
@@ -185,6 +192,12 @@ void BatterySlot::updateStateMachine() {
   // 5. MÁY TRẠNG THÁI VẬN HÀNH (CHỐT ĐẦY PIN & TỰ ĐỘNG SẠC)[cite: 7]
   if (_relayActive) {
     _status = STATUS_CHARGING;
+    if (_current > 0.0f && _lastEnergyMs > 0 && now > _lastEnergyMs) {
+      float dtHours = (now - _lastEnergyMs) / 3600000.0f;
+      _sessionMah += (_current * 1000.0f) * dtHours;
+      _sessionWh  += (_voltage * _current) * dtHours;
+    }
+    _lastEnergyMs = now;
     bool gracePeriodOver = (_relayStartTime > 0 && (now - _relayStartTime >= 2000UL));
 
     if (gracePeriodOver && _voltage >= FULL_CHARGE_V && _current <= FULL_CHARGE_I) {
@@ -202,12 +215,15 @@ void BatterySlot::updateStateMachine() {
     }
   } else {
     _fullTimer = 0;
+    _lastEnergyMs = 0;
     digitalWrite(_relayPin, RELAY_OFF);
 
     if (_voltage < BATTERY_PRESENT_V) {
       _status = STATUS_EMPTY;
       _manualPaused = false;
       _standbyTimer = 0;
+      _sessionMah = 0.0f;
+      _sessionWh = 0.0f;
     } else if (_status != STATUS_FULL) {
       _status = STATUS_STANDBY;
       if (!_manualPaused && _voltage < FULL_CHARGE_V && _temperature <= SAFE_RECOVER_TEMP) {

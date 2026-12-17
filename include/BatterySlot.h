@@ -26,6 +26,9 @@ private:
   unsigned long _fullTimer;       //[cite: 16]
   unsigned long _standbyTimer;
   unsigned long _relayStartTime;  //[cite: 16]
+  unsigned long _lastEnergyMs;
+  float _sessionMah;
+  float _sessionWh;
   uint8_t _overVoltCount;         //[cite: 16]
   uint8_t _overTempCount;         //[cite: 16]
   uint8_t _safeRecoverCount;      //[cite: 16]
@@ -44,9 +47,13 @@ public:
   uint8_t getId() const { return _id; }                       //[cite: 16]
   float getVoltage() const { return _voltage; }               //[cite: 16]
   float getCurrent() const { return _current; }               //[cite: 16]
+  float getPower() const { return _voltage * _current; }
   float getTemperature() const { return _temperature; }       //[cite: 16]
+  float getSessionMah() const { return _sessionMah; }
+  float getSessionWh() const { return _sessionWh; }
   bool isRelayActive() const { return _relayActive; }         //[cite: 16]
-  bool isOnline() const { return _inaOnline; }                //[cite: 16]
+  bool isManualPaused() const { return _manualPaused; }
+  bool isOnline() const { return _ina.isOnline(); }           //[cite: 16]
   bool hasBattery() const { return (_voltage >= BATTERY_PRESENT_V); } //[cite: 16]
   SlotStatus getStatus() const { return _status; }            //[cite: 16]
   FaultCode getFault() const { return _fault; }               //[cite: 16]

@@ -43,7 +43,30 @@
 #define WIFI_PASSWORD       "14159265"
 
 // ============================================================================
-// 2. THAM SỐ NGƯỠNG AN TOÀN & TỰ ĐỘNG NHẬN DIỆN PIN
+// 3. CẤU HÌNH MQTT CHO NODE-RED (ĐỔI IP BROKER THÀNH IP MÁY CHẠY NODE-RED)
+// ============================================================================
+#define MQTT_ENABLED          1
+#define MQTT_BROKER           "192.168.1.100"   // Đổi thành IP máy tính chạy Mosquitto / Node-RED
+#define MQTT_PORT             1883
+#define MQTT_USER             ""                // Để trống nếu Broker không dùng user/pass
+#define MQTT_PASS             ""
+#define MQTT_CLIENT_ID        "esp32-solar-charger-01"
+#define MQTT_TOPIC_TELEMETRY  "charger/station/telemetry"
+#define MQTT_TOPIC_CONTROL    "charger/station/control"
+#define MQTT_TOPIC_STATUS     "charger/station/lwt"
+#define MQTT_PUBLISH_MS       1000UL
+#define MQTT_RECONNECT_MS     5000UL
+
+// ============================================================================
+// 4. THAM SỐ GHÉP NGUỒN QUA DIODE (NLMT + ADAPTER ĐIỆN LƯỚI 5V)
+// ============================================================================
+const float GRID_ADAPTER_NOMINAL_V = 5.00f;  // Điện áp danh định nhánh Adapter 5V
+const float CHARGER_EFFICIENCY     = 0.85f;  // Hiệu suất mạch sạc (TP4056/buck) để ước tính công suất bus
+const float SOLAR_ACTIVE_CURRENT_A = 0.015f; // Ngưỡng dòng NLMT được coi là đang cấp qua Diode D1 (>= 15mA)
+const float SOLAR_ACTIVE_VOLTAGE_V = 4.30f;  // Ngưỡng áp NLMT đủ vượt diode ghép vào bus 5V
+
+// ============================================================================
+// 5. THAM SỐ NGƯỠNG AN TOÀN & TỰ ĐỘNG NHẬN DIỆN PIN
 // ============================================================================
 const float HARD_MAX_VOLTAGE          = 4.25f;    // Ngắt khẩn cấp nếu quá áp[cite: 18]
 const float SAFE_RECOVER_V            = 4.10f;    // Mức áp an toàn để xóa lỗi[cite: 18]

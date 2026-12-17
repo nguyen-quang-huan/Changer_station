@@ -9,6 +9,7 @@
 #include "OledDisplay.h"
 #include "SolarMonitor.h"
 #include "WebDashboard.h"
+#include "MqttBridge.h"
 
 // Khởi tạo 1 module INA3221 dùng chung cho cả 3 kênh
 Ina3221Sensor ina3221(Wire, INA3221_ADDR);
@@ -20,7 +21,8 @@ BatterySlot slots[NUM_SLOTS] = {
 
 OledDisplay displays;
 SolarMonitor solar(ina3221, INA3221_CH_SOLAR);
-WebDashboard webDashboard(slots, solar);
+MqttBridge mqttBridge(slots, solar);
+WebDashboard webDashboard(slots, solar, &mqttBridge);
 
 OneWire oneWire(PIN_ONEWIRE);
 DallasTemperature tempSensors(&oneWire);
@@ -72,15 +74,17 @@ void setup() {
     }
   }
 
-  // 5. Khởi động Wi-Fi & Web Server
+  // 5. Khởi động Wi-Fi, Web Server & MQTT Bridge (Node-RED)
   webDashboard.begin();
+  mqttBridge.begin();
 }
 
 void loop() {
   unsigned long now = millis();
 
-  // Xử lý yêu cầu từ trình duyệt Web
+  // Xử lý yêu cầu từ trình duyệt Web & giao tiếp MQTT
   webDashboard.handleClient();
+  mqttBridge.loop();
 
   // Task 1: Đọc cả 3 kênh từ INA3221 & cập nhật trạng thái (Mỗi 200ms)[cite: 8]
   if (now - lastInaTime >= 200) {
