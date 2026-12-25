@@ -1,0 +1,367 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1020" width="1500" height="1020" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#ef4444"/>
+    </marker>
+    <marker id="arr-org" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f97316"/>
+    </marker>
+    <marker id="arr-grn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#10b981"/>
+    </marker>
+    <marker id="arr-pur" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#a855f7"/>
+    </marker>
+    <marker id="arr-yel" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#eab308"/>
+    </marker>
+    <marker id="arr-sky" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1500" height="1020" fill="#0f172a"/>
+
+  <!-- Subtle Grid -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.45">
+    <path d="M0 80 H1500 M0 160 H1500 M0 240 H1500 M0 320 H1500 M0 400 H1500 M0 480 H1500 M0 560 H1500 M0 640 H1500 M0 720 H1500 M0 800 H1500 M0 880 H1500 M0 960 H1500"/>
+    <path d="M125 0 V1020 M250 0 V1020 M375 0 V1020 M500 0 V1020 M625 0 V1020 M750 0 V1020 M875 0 V1020 M1000 0 V1020 M1125 0 V1020 M1250 0 V1020 M1375 0 V1020"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1500" height="72" fill="#111c33"/>
+  <line x1="0" y1="72" x2="1500" y2="72" stroke="#334155" stroke-width="2"/>
+  <text x="28" y="32" fill="#38bdf8" font-size="20" font-weight="700">SO DO NGUYEN LY PHAN CUNG — TRAM SAC PIN 18650 (2 KHAY) + NGUON LAI NLMT &amp; ADAPTER 5V</text>
+  <text x="28" y="55" fill="#94a3b8" font-size="13">NLMT 6V-3W -&gt; Pin dem 18650 -&gt; Boost 5.25V + Adapter 5.0V (Ghep 2 Diode Schottky OR-ing) • ESP32 • INA3221 • 2x OLED • 2x DS18B20</text>
+
+  <!-- Legend -->
+  <g transform="translate(935, 19)" font-size="12" font-weight="600">
+    <rect x="0" y="0" width="540" height="34" rx="8" fill="#0b1120" stroke="#334155"/>
+    <line x1="14" y1="17" x2="36" y2="17" stroke="#eab308" stroke-width="3"/><text x="42" y="21" fill="#fde047">NLMT</text>
+    <line x1="92" y1="17" x2="114" y2="17" stroke="#ef4444" stroke-width="3"/><text x="120" y="21" fill="#fca5a5">5V / Pin+</text>
+    <line x1="194" y1="17" x2="216" y2="17" stroke="#38bdf8" stroke-width="2.5"/><text x="222" y="21" fill="#7dd3fc">3.3V</text>
+    <line x1="264" y1="17" x2="286" y2="17" stroke="#10b981" stroke-width="2.5"/><text x="292" y="21" fill="#6ee7b7">I2C</text>
+    <line x1="330" y1="17" x2="352" y2="17" stroke="#a855f7" stroke-width="2.5"/><text x="358" y="21" fill="#d8b4fe">1-Wire</text>
+    <line x1="412" y1="17" x2="434" y2="17" stroke="#f97316" stroke-width="2.5"/><text x="440" y="21" fill="#fdba74">Relay</text>
+    <line x1="488" y1="17" x2="510" y2="17" stroke="#64748b" stroke-width="3" stroke-dasharray="5,3"/><text x="515" y="21" fill="#cbd5e1">GND</text>
+  </g>
+
+  <!-- ==================== LEFT COLUMN: HYBRID POWER SUBSYSTEM ==================== -->
+  <g transform="translate(24, 90)">
+    <rect width="380" height="535" rx="12" fill="#111c33" stroke="#eab308" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="16" y="24" fill="#fde047" font-size="13.5" font-weight="700">KHOI NGUON LAI (UU TIEN NLMT -&gt; DU PHONG ADAPTER 5V)</text>
+
+    <!-- 1. Solar Panel 6V 3W -->
+    <rect x="16" y="38" width="348" height="74" rx="8" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
+    <text x="28" y="60" fill="#fde047" font-size="13" font-weight="700">1. TAM PIN NLMT (6V - 3W)</text>
+    <text x="28" y="79" fill="#e2e8f0" font-size="11.5">Voc ~ 7.2-7.8V | Imp ~ 0.5A (An toan tuyet doi cho INA3221)</text>
+    <text x="28" y="97" fill="#94a3b8" font-size="11">PV+ -&gt; INA3221 CH1 (IN1+ -&gt; IN1-) | PV- -&gt; Common GND</text>
+
+    <!-- 2. Buffer Charger + Buffer 18650 Pack -->
+    <rect x="16" y="128" width="166" height="94" rx="8" fill="#1e293b" stroke="#eab308" stroke-width="1.6"/>
+    <text x="26" y="148" fill="#fde047" font-size="12" font-weight="700">2. SAC PIN DEM</text>
+    <text x="26" y="166" fill="#e2e8f0" font-size="11">CN3791 (ban 6V)</text>
+    <text x="26" y="182" fill="#94a3b8" font-size="10.5">hoac TP4056 (500mA)</text>
+    <text x="26" y="198" fill="#fca5a5" font-size="10.5">+ diode giam ap Voc</text>
+    <text x="26" y="213" fill="#94a3b8" font-size="10">(R_prog = 2.4k Ohm)</text>
+
+    <rect x="198" y="128" width="166" height="94" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#22c55e" stroke-width="1.8"/>
+    <text x="208" y="148" fill="#4ade80" font-size="12" font-weight="700">3. PIN DEM 18650</text>
+    <text x="208" y="166" fill="#e2e8f0" font-size="11">1S2P / 1S3P (3.7V)</text>
+    <text x="208" y="182" fill="#e2e8f0" font-size="11">+ Mach BMS bao ve</text>
+    <text x="208" y="198" fill="#94a3b8" font-size="10.5">Ngat xa can ~3.0V</text>
+    <text x="208" y="213" fill="#94a3b8" font-size="10">(Giu dong xa &lt; 2A/cell)</text>
+
+    <!-- Arrow Charger -> Buffer -->
+    <line x1="182" y1="175" x2="195" y2="175" stroke="#eab308" stroke-width="2.2" marker-end="url(#arr-yel)"/>
+
+    <!-- 4. Boost 5.25V -->
+    <rect x="16" y="242" width="186" height="82" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="1.8"/>
+    <text x="26" y="262" fill="#fca5a5" font-size="12" font-weight="700">4. MACH BOOST 5.25V</text>
+    <text x="26" y="280" fill="#e2e8f0" font-size="11">Dong ra &gt;= 2.5A</text>
+    <text x="26" y="296" fill="#fde047" font-size="10.8" font-weight="600">Chinh cao hon Adapter 0.25V</text>
+    <text x="26" y="313" fill="#94a3b8" font-size="10.5">de uu tien dung NLMT truoc!</text>
+
+    <!-- Diode D1 Schottky -->
+    <rect x="224" y="256" width="140" height="54" rx="7" fill="#172554" stroke="#ef4444" stroke-width="1.8"/>
+    <text x="294" y="276" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">D1: SS34 / 1N5822</text>
+    <text x="294" y="294" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Schottky 3A (Vf ~0.3V)</text>
+    <line x1="202" y1="283" x2="221" y2="283" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr-red)"/>
+
+    <!-- Arrow Buffer -> Boost -->
+    <path d="M281 222 V232 H109 V239" stroke="#22c55e" stroke-width="2.2" fill="none" marker-end="url(#arr-grn)"/>
+
+    <!-- 5. Adapter 5.0V -->
+    <rect x="16" y="346" width="186" height="72" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="26" y="366" fill="#7dd3fc" font-size="12" font-weight="700">5. ADAPTER LUOI 5.0V</text>
+    <text x="26" y="384" fill="#e2e8f0" font-size="11">5.0V &gt;= 2A - 3A (Du phong)</text>
+    <text x="26" y="402" fill="#94a3b8" font-size="10.5">Tu dong ganh tai khi pin dem</text>
+    <text x="26" y="414" fill="#94a3b8" font-size="10.5">can (Boost ngat ve 0V)</text>
+
+    <!-- Diode D2 Schottky -->
+    <rect x="224" y="355" width="140" height="54" rx="7" fill="#172554" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="294" y="375" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">D2: SS34 / 1N5822</text>
+    <text x="294" y="393" text-anchor="middle" fill="#e2e8f0" font-size="10.5">KHONG dung 1N4007!</text>
+    <line x1="202" y1="382" x2="221" y2="382" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-sky)"/>
+
+    <!-- OR-ing Junction + Bulk Cap C1 -->
+    <rect x="16" y="438" width="348" height="82" rx="8" fill="#450a0a" fill-opacity="0.55" stroke="#ef4444" stroke-width="2"/>
+    <text x="28" y="459" fill="#fca5a5" font-size="12.5" font-weight="700">RAIL NGUON CHINH (4.70V - 4.95V) — DIEM GHEP D1 + D2</text>
+    <text x="28" y="479" fill="#fde047" font-size="11.5" font-weight="700">+ BAT BUOC: Tu hoa C1 = 1000uF / 16V (va 100nF)</text>
+    <text x="28" y="497" fill="#e2e8f0" font-size="11">Giu ap khong sut khi chuyen nguon -&gt; Chong Brownout ESP32</text>
+    <text x="28" y="512" fill="#94a3b8" font-size="10.5">Cap cho: ESP32 VIN (+C2 100uF) &amp; Relay R1, R2 (COM + Coil)</text>
+
+    <!-- D1 & D2 Cathodes -> Rail -->
+    <path d="M364 283 H373 V452 H367" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+    <path d="M364 382 H373" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+    <circle cx="373" cy="382" r="4" fill="#ef4444"/>
+  </g>
+
+  <!-- ==================== BOTTOM LEFT: 2x OLED ==================== -->
+  <g transform="translate(24, 648)">
+    <rect width="380" height="98" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.8"/>
+    <text x="16" y="24" fill="#6ee7b7" font-size="13.5" font-weight="700">OLED O1 — SSD1306 128x64 (0x3C)</text>
+    <text x="16" y="46" fill="#e2e8f0" font-size="12">Hien thi Khay 1: Thanh SoC%, V, mA, C, mAh, mm:ss</text>
+    <text x="16" y="66" fill="#94a3b8" font-size="11.5">VCC -&gt; 3.3V (tu ESP32) | GND -&gt; Common GND</text>
+    <text x="16" y="84" fill="#6ee7b7" font-size="11.5">SDA -&gt; GPIO21 | SCL -&gt; GPIO22</text>
+    <circle cx="380" cy="49" r="5" fill="#10b981"/>
+  </g>
+
+  <g transform="translate(24, 764)">
+    <rect width="380" height="98" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.8"/>
+    <text x="16" y="24" fill="#6ee7b7" font-size="13.5" font-weight="700">OLED O2 — SSD1306 128x64 (0x3D)</text>
+    <text x="16" y="46" fill="#e2e8f0" font-size="12">Hien thi Khay 2 (han chuyen tro dia chi sang 0x7A/0x3D)</text>
+    <text x="16" y="66" fill="#94a3b8" font-size="11.5">VCC -&gt; 3.3V (tu ESP32) | GND -&gt; Common GND</text>
+    <text x="16" y="84" fill="#6ee7b7" font-size="11.5">SDA -&gt; GPIO21 | SCL -&gt; GPIO22</text>
+    <circle cx="380" cy="49" r="5" fill="#10b981"/>
+  </g>
+
+  <!-- ==================== CENTER COLUMN: INA3221 + ESP32 + DS18B20 ==================== -->
+  <!-- INA3221 -->
+  <g transform="translate(465, 90)">
+    <rect width="355" height="205" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+    <rect width="355" height="32" rx="12" fill="#10b981" fill-opacity="0.18"/>
+    <text x="16" y="21" fill="#6ee7b7" font-size="14" font-weight="700">INA3221 — CAM BIEN 3 KENH (0x40)</text>
+
+    <rect x="14" y="44" width="327" height="36" rx="6" fill="#0f172a" stroke="#eab308" stroke-width="1.2"/>
+    <text x="24" y="60" fill="#fde047" font-size="12" font-weight="700">CH1 (NLMT): IN1+ &lt;- PV+ | IN1- -&gt; Sac pin dem</text>
+    <text x="24" y="74" fill="#94a3b8" font-size="10.5">6V-3W (~0.5A) -&gt; Shunt 0.1 Ohm do cuc ky chinh xac</text>
+
+    <rect x="14" y="88" width="327" height="36" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1.2"/>
+    <text x="24" y="104" fill="#fca5a5" font-size="12" font-weight="700">CH2 (KHAY 1): IN2+ &lt;- TP4056 #1 | IN2- -&gt; Pin 1+</text>
+    <text x="24" y="118" fill="#94a3b8" font-size="10.5">Luon doc duoc V_bat khi Relay OFF de tu dong sac</text>
+
+    <rect x="14" y="132" width="327" height="36" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1.2"/>
+    <text x="24" y="148" fill="#fca5a5" font-size="12" font-weight="700">CH3 (KHAY 2): IN3+ &lt;- TP4056 #2 | IN3- -&gt; Pin 2+</text>
+    <text x="24" y="162" fill="#94a3b8" font-size="10.5">Luon doc duoc V_bat khi Relay OFF de tu dong sac</text>
+
+    <text x="18" y="191" fill="#7dd3fc" font-size="11.5" font-weight="600">VCC: 3.3V</text>
+    <text x="102" y="191" fill="#cbd5e1" font-size="11.5" font-weight="600">A0 -&gt; GND</text>
+    <text x="192" y="191" fill="#6ee7b7" font-size="11.5" font-weight="700">SDA (G21)</text>
+    <text x="274" y="191" fill="#6ee7b7" font-size="11.5" font-weight="700">SCL (G22)</text>
+
+    <circle cx="0" cy="54" r="5" fill="#eab308"/>
+    <circle cx="0" cy="70" r="5" fill="#eab308"/>
+    <circle cx="355" cy="100" r="5" fill="#ef4444"/>
+    <circle cx="355" cy="114" r="5" fill="#22c55e"/>
+    <circle cx="355" cy="144" r="5" fill="#ef4444"/>
+    <circle cx="355" cy="158" r="5" fill="#22c55e"/>
+    <circle cx="220" cy="205" r="5" fill="#10b981"/>
+    <circle cx="300" cy="205" r="5" fill="#10b981"/>
+  </g>
+
+  <!-- ESP32 DevKit -->
+  <g transform="translate(465, 380)">
+    <rect width="355" height="310" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+    <rect width="355" height="34" rx="12" fill="#38bdf8" fill-opacity="0.18"/>
+    <text x="16" y="22" fill="#38bdf8" font-size="15" font-weight="700">ESP32 DEVKIT V1 (WROOM-32)</text>
+
+    <!-- Left Power Pins -->
+    <g font-size="12" font-weight="600">
+      <circle cx="0" cy="160" r="5" fill="#ef4444"/>
+      <text x="14" y="164" fill="#fca5a5">VIN (4.7-4.95V) + C2 100uF</text>
+
+      <circle cx="0" cy="200" r="5" fill="#38bdf8"/>
+      <text x="14" y="204" fill="#7dd3fc">3V3 -&gt; INA3221, OLED, DS18B20</text>
+
+      <circle cx="0" cy="240" r="5" fill="#64748b"/>
+      <text x="14" y="244" fill="#cbd5e1">GND (Common Star Ground)</text>
+    </g>
+
+    <!-- Firmware Box -->
+    <rect x="18" y="52" width="175" height="90" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="105" y="74" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">Firmware Nang Cap</text>
+    <text x="105" y="94" text-anchor="middle" fill="#94a3b8" font-size="10.8">• State Machine + Wake Pulse</text>
+    <text x="105" y="110" text-anchor="middle" fill="#94a3b8" font-size="10.8">• SoC% + mAh/Wh + Watchdog</text>
+    <text x="105" y="126" text-anchor="middle" fill="#94a3b8" font-size="10.8">• Web STA+AP+mDNS+Chart</text>
+
+    <!-- Right/Top IO Pins -->
+    <g font-size="12" font-weight="700" text-anchor="end">
+      <circle cx="220" cy="0" r="5" fill="#10b981"/>
+      <text x="255" y="54" fill="#6ee7b7">GPIO21 (SDA)</text>
+
+      <circle cx="300" cy="0" r="5" fill="#10b981"/>
+      <text x="340" y="76" fill="#6ee7b7">GPIO22 (SCL)</text>
+
+      <circle cx="355" cy="122" r="5" fill="#f97316"/>
+      <text x="340" y="126" fill="#fdba74">GPIO25 (RELAY_1)</text>
+
+      <circle cx="355" cy="168" r="5" fill="#f97316"/>
+      <text x="340" y="172" fill="#fdba74">GPIO26 (RELAY_2)</text>
+
+      <circle cx="255" cy="310" r="5" fill="#a855f7"/>
+      <text x="340" y="286" fill="#d8b4fe">GPIO17 (1-WIRE)</text>
+    </g>
+  </g>
+
+  <!-- DS18B20 -->
+  <g transform="translate(465, 742)">
+    <rect width="355" height="128" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+    <rect width="355" height="30" rx="10" fill="#a855f7" fill-opacity="0.18"/>
+    <text x="14" y="20" fill="#d8b4fe" font-size="13.5" font-weight="700">CAM BIEN NHIET 2x DS18B20 (1-WIRE)</text>
+    <text x="14" y="52" fill="#e2e8f0" font-size="12">DQ (Data): Noi chung vao GPIO17</text>
+    <text x="14" y="72" fill="#fde047" font-size="12" font-weight="700">BAT BUOC: Tro keo len R_pu = 4.7k Ohm (DQ -&gt; 3.3V)</text>
+    <text x="14" y="92" fill="#94a3b8" font-size="11.5">VDD -&gt; 3.3V | GND -&gt; Common GND</text>
+    <text x="14" y="112" fill="#94a3b8" font-size="11.5">Gan sat vo Pin Khay 1 &amp; Khay 2 (ho tro khoa ROM)</text>
+    <circle cx="255" cy="0" r="5" fill="#a855f7"/>
+  </g>
+
+  <!-- ==================== RIGHT COLUMN: CHARGING SLOTS 1 & 2 ==================== -->
+  <!-- Slot 1 -->
+  <g transform="translate(885, 90)">
+    <rect width="590" height="305" rx="12" fill="#111c33" stroke="#334155" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="16" y="24" fill="#38bdf8" font-size="14" font-weight="700">KENH SAC 1 (SLOT 1 — INA3221 CH2 + RELAY R1)</text>
+
+    <!-- Relay R1 -->
+    <rect x="18" y="42" width="172" height="122" rx="8" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+    <text x="28" y="64" fill="#fdba74" font-size="13" font-weight="700">RELAY R1 (5V)</text>
+    <text x="28" y="84" fill="#e2e8f0" font-size="11.5">IN1 &lt;- GPIO25 (HIGH=ON)</text>
+    <text x="28" y="102" fill="#fca5a5" font-size="11.5">COM &lt;- Rail chinh (D1+D2)</text>
+    <text x="28" y="120" fill="#4ade80" font-size="11.5">NO -&gt; TP4056 #1 IN+</text>
+    <text x="28" y="142" fill="#94a3b8" font-size="10.5">(Ho tro kich 3.3V hoac</text>
+    <text x="28" y="155" fill="#94a3b8" font-size="10.5"> nang cap sang P-MOSFET)</text>
+
+    <!-- TP4056 #1 -->
+    <rect x="220" y="42" width="172" height="122" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+    <text x="230" y="64" fill="#fca5a5" font-size="13" font-weight="700">TP4056 #1 (4 chan)</text>
+    <text x="230" y="84" fill="#fde047" font-size="11.5" font-weight="700">Khuyen nghi: 500 mA</text>
+    <text x="230" y="101" fill="#e2e8f0" font-size="11">(R_prog = 2.4k Ohm)</text>
+    <text x="230" y="119" fill="#e2e8f0" font-size="11">IN+ &lt;- Relay R1 NO</text>
+    <text x="230" y="137" fill="#fca5a5" font-size="11">BAT+ -&gt; INA3221 IN2+</text>
+    <text x="230" y="154" fill="#cbd5e1" font-size="10.8">IN- / B- -&gt; Common GND</text>
+
+    <!-- Battery 1 -->
+    <rect x="422" y="42" width="150" height="122" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#22c55e" stroke-width="2"/>
+    <text x="497" y="70" text-anchor="middle" fill="#4ade80" font-size="13.5" font-weight="700">PIN 18650 #1</text>
+    <text x="497" y="92" text-anchor="middle" fill="#e2e8f0" font-size="12">3.7V (3.0 - 4.2V)</text>
+    <text x="497" y="116" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">BAT+ &lt;- INA IN2-</text>
+    <text x="497" y="138" text-anchor="middle" fill="#cbd5e1" font-size="11.5">BAT- -&gt; GND</text>
+
+    <line x1="190" y1="103" x2="217" y2="103" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr-red)"/>
+
+    <!-- Engineering Note -->
+    <rect x="18" y="180" width="554" height="110" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="30" y="202" fill="#38bdf8" font-size="12.2" font-weight="700">LUU Y KHI DUNG NGUON LAI (6V-3W + PIN DEM + ADAPTER 5V):</text>
+    <text x="30" y="223" fill="#e2e8f0" font-size="11.5">1. Ha dong sac moi khay TP4056 ve 500mA (R_prog=2.4k) -&gt; Tong tai ~6.5W (~1.3A @5V),</text>
+    <text x="30" y="240" fill="#e2e8f0" font-size="11.5">   khong qua tai Boost &amp; Pin dem (neu de 2x1A = 12W, dong xa cell dem len toi ~3.8A!).</text>
+    <text x="30" y="259" fill="#fde047" font-size="11.5">2. Relay PHAI dat truoc TP4056 IN+ -&gt; INA3221 van doc V_bat &gt;= 1.5V khi Relay OFF.</text>
+    <text x="30" y="277" fill="#fca5a5" font-size="11.5">3. Dung TP4056 4 chan (khong DW01) de chung mass an toan voi INA3221.</text>
+  </g>
+
+  <!-- Slot 2 -->
+  <g transform="translate(885, 424)">
+    <rect width="590" height="218" rx="12" fill="#111c33" stroke="#334155" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="16" y="24" fill="#38bdf8" font-size="14" font-weight="700">KENH SAC 2 (SLOT 2 — INA3221 CH3 + RELAY R2)</text>
+
+    <!-- Relay R2 -->
+    <rect x="18" y="42" width="172" height="122" rx="8" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+    <text x="28" y="64" fill="#fdba74" font-size="13" font-weight="700">RELAY R2 (5V)</text>
+    <text x="28" y="84" fill="#e2e8f0" font-size="11.5">IN2 &lt;- GPIO26 (HIGH=ON)</text>
+    <text x="28" y="102" fill="#fca5a5" font-size="11.5">COM &lt;- Rail chinh (D1+D2)</text>
+    <text x="28" y="120" fill="#4ade80" font-size="11.5">NO -&gt; TP4056 #2 IN+</text>
+    <text x="28" y="144" fill="#94a3b8" font-size="10.5">Cap VCC 5V tu Rail chinh</text>
+
+    <!-- TP4056 #2 -->
+    <rect x="220" y="42" width="172" height="122" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+    <text x="230" y="64" fill="#fca5a5" font-size="13" font-weight="700">TP4056 #2 (4 chan)</text>
+    <text x="230" y="84" fill="#fde047" font-size="11.5" font-weight="700">Khuyen nghi: 500 mA</text>
+    <text x="230" y="101" fill="#e2e8f0" font-size="11">(R_prog = 2.4k Ohm)</text>
+    <text x="230" y="119" fill="#e2e8f0" font-size="11">IN+ &lt;- Relay R2 NO</text>
+    <text x="230" y="137" fill="#fca5a5" font-size="11">BAT+ -&gt; INA3221 IN3+</text>
+    <text x="230" y="154" fill="#cbd5e1" font-size="10.8">IN- / B- -&gt; Common GND</text>
+
+    <!-- Battery 2 -->
+    <rect x="422" y="42" width="150" height="122" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#22c55e" stroke-width="2"/>
+    <text x="497" y="70" text-anchor="middle" fill="#4ade80" font-size="13.5" font-weight="700">PIN 18650 #2</text>
+    <text x="497" y="92" text-anchor="middle" fill="#e2e8f0" font-size="12">3.7V (3.0 - 4.2V)</text>
+    <text x="497" y="116" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">BAT+ &lt;- INA IN3-</text>
+    <text x="497" y="138" text-anchor="middle" fill="#cbd5e1" font-size="11.5">BAT- -&gt; GND</text>
+
+    <line x1="190" y1="103" x2="217" y2="103" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr-red)"/>
+    <text x="18" y="196" fill="#94a3b8" font-size="11.5">Dung day ngan tiet dien &gt;= 20AWG cho duong dong sac (Rail -&gt; Relay -&gt; TP4056 -&gt; INA3221 -&gt; Pin).</text>
+  </g>
+
+  <!-- Checklist Box (Bottom Right) -->
+  <g transform="translate(885, 672)">
+    <rect width="590" height="198" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="16" y="25" fill="#fbbf24" font-size="13.5" font-weight="700">CHECKLIST KIEM TRA MACH NGUON LAI TRUOC KHI CAP DIEN</text>
+    <text x="16" y="50" fill="#e2e8f0" font-size="12">[1] Do dien ap Boost (khong tai / co tai): chinh 5.25V (cao hon Adapter 5.0V khoang 0.25V).</text>
+    <text x="16" y="72" fill="#e2e8f0" font-size="12">[2] Kiem tra dung loai Diode Schottky 3A (SS34 / 1N5822) — KHONG dung 1N4007.</text>
+    <text x="16" y="94" fill="#e2e8f0" font-size="12">[3] Gan tu hoa C1 = 1000uF/16V ngay sau 2 cathode Diode &amp; C2 = 100uF sat ESP32 VIN.</text>
+    <text x="16" y="116" fill="#e2e8f0" font-size="12">[4] Thu rut/cam Adapter khi ESP32 dang chay Web: dam bao ESP32 KHONG bi reset.</text>
+    <text x="16" y="138" fill="#e2e8f0" font-size="12">[5] Kiem tra tro keo 4.7k Ohm tren GPIO17 (DS18B20) va tong tro keo I2C &gt;= 1.5k Ohm.</text>
+    <text x="16" y="160" fill="#6ee7b7" font-size="12">[6] Mo Serial 115200 -&gt; Xac nhan INA3221=OK, OLED1/2=OK, DS18B20 ROM &amp; IP Web.</text>
+    <text x="16" y="182" fill="#94a3b8" font-size="11.2">    (Neu mat Wi-Fi phong bao ve, ket noi AP du phong: ChargerStation-AP / 12345678)</text>
+  </g>
+
+  <!-- ==================== SIGNAL & POWER ROUTING ==================== -->
+  <!-- Solar PV+ -> INA3221 CH1 IN1+ -->
+  <path d="M388 158 H426 V144 H461" stroke="#eab308" stroke-width="2.8" fill="none" marker-end="url(#arr-yel)"/>
+  <!-- INA3221 CH1 IN1- -> Buffer Charger -->
+  <path d="M465 160 H440 V260 H392" stroke="#eab308" stroke-width="2.5" fill="none" stroke-dasharray="5,3"/>
+  <path d="M440 260 V206 H120 V216" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arr-yel)"/>
+  <text x="412" y="136" fill="#fde047" font-size="10.5" font-weight="700">CH1</text>
+
+  <!-- Rail Main (from D1+D2) -> ESP32 VIN & Relay R1/R2 COM -->
+  <path d="M404 540 H461" stroke="#ef4444" stroke-width="3.2" fill="none" marker-end="url(#arr-red)"/>
+  <path d="M432 540 V350 H852 V192 H899" stroke="#ef4444" stroke-width="2.6" fill="none" marker-end="url(#arr-red)"/>
+  <path d="M852 350 V526 H899" stroke="#ef4444" stroke-width="2.6" fill="none" marker-end="url(#arr-red)"/>
+  <text x="438" y="343" fill="#fca5a5" font-size="11" font-weight="700">RAIL CHINH 4.7-4.95V</text>
+
+  <!-- I2C Bus: ESP32 <-> INA3221 & OLEDs -->
+  <path d="M685 380 V299" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-grn)"/>
+  <path d="M765 380 V299" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-grn)"/>
+  <path d="M685 322 H446 V697 H408" stroke="#10b981" stroke-width="2.4" fill="none" marker-end="url(#arr-grn)"/>
+  <path d="M446 697 V813 H408" stroke="#10b981" stroke-width="2.4" fill="none" marker-end="url(#arr-grn)"/>
+  <text x="452" y="688" fill="#6ee7b7" font-size="11" font-weight="700">I2C</text>
+
+  <!-- 1-Wire Bus: ESP32 GPIO17 <-> DS18B20 -->
+  <path d="M720 690 V738" stroke="#a855f7" stroke-width="2.5" fill="none" marker-end="url(#arr-pur)"/>
+
+  <!-- Relay Control: GPIO25 -> R1, GPIO26 -> R2 -->
+  <path d="M820 502 H862 V170 H899" stroke="#f97316" stroke-width="2.5" fill="none" marker-end="url(#arr-org)"/>
+  <path d="M820 548 H870 V504 H899" stroke="#f97316" stroke-width="2.5" fill="none" marker-end="url(#arr-org)"/>
+
+  <!-- INA CH2 <-> TP4056 #1 & Pin 1 -->
+  <path d="M820 190 H840 V115 H1190 V132" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,2" fill="none"/>
+  <path d="M820 204 H846 V105 H1382 V132" stroke="#22c55e" stroke-width="1.8" stroke-dasharray="4,2" fill="none"/>
+  <text x="824" y="182" fill="#fca5a5" font-size="10">CH2</text>
+
+  <!-- INA CH3 <-> TP4056 #2 & Pin 2 -->
+  <path d="M820 234 H834 V448 H1190 V466" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,2" fill="none"/>
+  <path d="M820 248 H842 V438 H1382 V466" stroke="#22c55e" stroke-width="1.8" stroke-dasharray="4,2" fill="none"/>
+  <text x="824" y="227" fill="#fca5a5" font-size="10">CH3</text>
+
+  <!-- ==================== COMMON GND RAIL ==================== -->
+  <line x1="24" y1="958" x2="1476" y2="958" stroke="#64748b" stroke-width="4" stroke-dasharray="10,5"/>
+  <rect x="595" y="941" width="310" height="34" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <text x="750" y="963" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">COMMON GND (STAR GROUND)</text>
+
+  <!-- GND drops -->
+  <line x1="214" y1="625" x2="214" y2="958" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.65"/>
+  <line x1="452" y1="620" x2="452" y2="958" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.65"/>
+  <line x1="465" y1="620" x2="452" y2="620" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <line x1="642" y1="870" x2="642" y2="958" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.65"/>
+  <line x1="1382" y1="588" x2="1382" y2="958" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.65"/>
+</svg>

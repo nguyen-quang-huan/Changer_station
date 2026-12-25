@@ -19,4 +19,6 @@ public:
   OledDisplay();
   void begin();
   void update(const BatterySlot slots[NUM_SLOTS]);
+  bool isOled1Online() const { return _oled1Online; }
+  bool isOled2Online() const { return _oled2Online; }
 };
